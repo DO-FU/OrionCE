@@ -1,0 +1,147 @@
+<UserControl x:Class="OrionCE.Views.LibView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource Surface}"
+             Foreground="{DynamicResource OnSurface}"
+             FontFamily="{DynamicResource UiFont}">
+    <Grid Margin="28,24,28,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock x:Name="HeadTxt" Text="Historial" Style="{StaticResource TitleLarge}" />
+                <TextBlock x:Name="SubTxt" Text="Páginas visitadas recientemente" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="13" Margin="0,4,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="ImpHtmlBtn"
+                        Style="{StaticResource OutlinedButton}"
+                        Content="Importar HTML"
+                        Margin="0,0,8,0"
+                        Visibility="Collapsed"
+                        Click="OnImpHtmlClick" />
+                <Button x:Name="ExpHtmlBtn"
+                        Style="{StaticResource TonalButton}"
+                        Content="Exportar HTML"
+                        Margin="0,0,8,0"
+                        Visibility="Collapsed"
+                        Click="OnExpHtmlClick" />
+                <Button x:Name="ActionBtn"
+                        Style="{StaticResource OutlinedButton}"
+                        Content="Limpiar historial"
+                        Click="OnActionClick" />
+            </StackPanel>
+        </Grid>
+
+        <Grid x:Name="DirBar" Grid.Row="1" Margin="0,0,0,12" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="DirUpBtn"
+                    Style="{StaticResource OutlinedButton}"
+                    Height="32"
+                    Padding="12,0"
+                    Margin="0,0,10,0"
+                    Content="← Subir"
+                    Click="OnDirUpClick" />
+            <TextBlock x:Name="DirPathTxt"
+                       Grid.Column="1"
+                       VerticalAlignment="Center"
+                       FontSize="13"
+                       FontWeight="Medium"
+                       Foreground="{DynamicResource OnSurfaceVariant}"
+                       TextTrimming="CharacterEllipsis" />
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SearchBox"
+                     Tag="Filtrar por título o dirección..."
+                     Height="36"
+                     TextChanged="OnFilterChanged" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
+                <Button x:Name="SelAllBtn" Style="{StaticResource OutlinedButton}" Height="34" Padding="12,0" Content="Seleccionar todo" Margin="0,0,6,0" Click="OnSelectAllClick" />
+                <Button x:Name="DelSelBtn" Style="{StaticResource OutlinedButton}" Height="34" Padding="12,0" Content="Eliminar seleccionados" Margin="0,0,6,0" IsEnabled="False" Click="OnDeleteSelectedClick" />
+                <Button x:Name="MoreBtn" Style="{StaticResource TextButton}" Height="34" Padding="10,0" Content="Mostrar más" Visibility="Collapsed" Click="OnMoreClick" />
+            </StackPanel>
+        </Grid>
+
+        <!-- VIRTUALIZED LIST: ONLY VISIBLE ROWS ARE CREATED, SO LARGE HISTORY NEVER FREEZES. -->
+        <ListBox x:Name="ItemList"
+                 Grid.Row="3"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling"
+                 VirtualizingPanel.ScrollUnit="Pixel"
+                 Margin="-6,0,-6,18">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <ContentPresenter />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource M3Card}" Padding="12,9" Margin="6,0,6,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="32" />
+                                <ColumnDefinition Width="28" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Grid.Column="0"
+                                      IsChecked="{Binding IsSel, Mode=TwoWay}"
+                                      VerticalAlignment="Center"
+                                      Click="OnRowSelClick" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Icon}"
+                                       FontFamily="{StaticResource IconFont}"
+                                       FontSize="17"
+                                       Foreground="{DynamicResource OnSurfaceVariant}"
+                                       VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="2" Margin="8,0,12,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" FontWeight="Medium" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Sub}" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource TonalButton}" Height="32" Padding="14,0" Content="{Binding OpenText}" Click="OnOpenItemClick" Margin="0,0,6,0" />
+                                <Button Style="{StaticResource IconButton}" Width="32" Height="32" Click="OnDelItemClick" ToolTip="Eliminar">
+                                    <TextBlock Text="{StaticResource IcoClose}" FontFamily="{StaticResource IconFont}" FontSize="15" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

@@ -1,0 +1,89 @@
+<Window x:Class="OrionCE.Views.PopupWin"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:OrionCE.Controls"
+        Title="OrionCE"
+        Style="{StaticResource M3WindowStyle}"
+        WindowStartupLocation="CenterScreen">
+    <Grid Background="{DynamicResource Surface}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- M3 BROWSER WINDOW TOP BAR FOR POPUPS -->
+        <Grid Grid.Row="0"
+              Height="44"
+              Background="{DynamicResource SurfaceContainerLow}"
+              MouseLeftButtonDown="OnTitleDrag">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
+                <Button Style="{StaticResource IconButton}" Width="34" Height="34" ToolTip="Atrás" Click="OnBackClick">
+                    <TextBlock Text="{StaticResource IcoBack}" FontFamily="{StaticResource IconFont}" FontSize="17" />
+                </Button>
+                <Button Style="{StaticResource IconButton}" Width="34" Height="34" ToolTip="Adelante" Click="OnFwdClick">
+                    <TextBlock Text="{StaticResource IcoFwd}" FontFamily="{StaticResource IconFont}" FontSize="17" />
+                </Button>
+                <Button Style="{StaticResource IconButton}" Width="34" Height="34" ToolTip="Recargar" Click="OnReloadClick">
+                    <TextBlock Text="{StaticResource IcoReload}" FontFamily="{StaticResource IconFont}" FontSize="17" />
+                </Button>
+            </StackPanel>
+
+            <Border Grid.Column="1"
+                    Height="30"
+                    Margin="8,0"
+                    Padding="10,0"
+                    CornerRadius="6"
+                    Background="{DynamicResource SurfaceContainer}"
+                    BorderBrush="{DynamicResource OutlineVariant}"
+                    BorderThickness="1"
+                    VerticalAlignment="Center">
+                <TextBlock x:Name="UrlTxt"
+                           Text="OrionCE"
+                           FontSize="12.5"
+                           Foreground="{DynamicResource OnSurfaceVariant}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+            </Border>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="IdmBtn"
+                        Style="{StaticResource TonalButton}"
+                        Height="30"
+                        Padding="10,0"
+                        Margin="0,0,4,0"
+                        Content="IDM"
+                        ToolTip="Descargar con acelerador IDM"
+                        Click="OnIdmClick" />
+                <Button x:Name="TabBtn"
+                        Style="{StaticResource OutlinedButton}"
+                        Height="30"
+                        Padding="10,0"
+                        Margin="0,0,6,0"
+                        Content="En pestaña"
+                        ToolTip="Abrir como pestaña en la ventana principal"
+                        Click="OnOpenTabClick" />
+                <Button Style="{StaticResource CaptionButton}" Height="44" Click="OnMinClick" ToolTip="Minimizar">
+                    <Path Data="M 0,4 H 10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" />
+                </Button>
+                <Button Style="{StaticResource CaptionButton}" Height="44" Click="OnMaxClick" ToolTip="Maximizar">
+                    <Path Data="M 0,0 H 9 V 9 H 0 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" />
+                </Button>
+                <Button Style="{StaticResource CaptionCloseButton}" Height="44" Click="OnCloseWinClick" ToolTip="Cerrar">
+                    <Path Data="M 0,0 L 9,9 M 9,0 L 0,9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1"
+                BorderBrush="{DynamicResource OutlineVariant}"
+                BorderThickness="0,1,0,0">
+            <ctrl:WebSurface x:Name="PopSurf" />
+        </Border>
+    </Grid>
+</Window>

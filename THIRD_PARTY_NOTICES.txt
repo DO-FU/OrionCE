@@ -1,0 +1,41 @@
+OrionCE - Third-Party Notices and License Scope
+===============================================
+
+This repository contains original OrionCE code and code derived from
+third-party projects. Original license files and copyright notices are kept
+unchanged. Do not remove them when redistributing.
+
+1. ORION / ORION-GTK CORE (Apache License 2.0)
+---------------------------------------------
+Files under native/external/orion-gtk and parts of native/orionbackend are
+derived from Orion for Windows / Orion for Linux.
+Copyright 2026 Kagi Inc.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+Upstream references:
+- https://github.com/tling0001/orion-windows
+- https://github.com/DoublOne-Studios/orion-windows
+- https://github.com/kagisearch/orion-linux
+Modifications for OrionCE remain subject to the Apache License 2.0.
+
+2. NEBULA WEBKIT ENGINE (separate repository)
+---------------------------------------------
+OrionCE uses the Nebula WebKit engine as a separate project. WebKit and
+Nebula patches are distributed under WebKit's original licenses (LGPL-2.1,
+BSD and related third-party licenses). See the nebula-webkit repository for
+the full notices and corresponding source instructions.
+
+3. BUNDLED THIRD-PARTY RUNTIME LIBRARIES
+----------------------------------------
+brotli, bzip2, curl, libressl, libuv, libzip, nghttp2, pugixml, reflectcpp,
+sqlite3, yyjson, zlib-ng, ctre and other components keep their own licenses.
+Copies of the license texts are in third_party/licenses/ and are copied to
+the output licenses folder by the build.
+
+4. ORIGINAL ORIONCE CODE (CC BY-NC-SA 4.0)
+------------------------------------------
+To the extent permitted by the licenses above, original OrionCE code is
+licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International (see LICENSE-CC-BY-NC-SA-4.0.txt). This does not replace or
+weaken the Apache-2.0, LGPL, BSD or other third-party terms that apply to
+the combined work. Commercial use of the combined work requires checking
+all applicable third-party licenses.

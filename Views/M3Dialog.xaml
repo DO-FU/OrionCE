@@ -1,0 +1,39 @@
+<Window x:Class="OrionCE.Views.M3Dialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="440"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Style="{StaticResource M3WindowStyle}">
+    <Border Background="{DynamicResource SurfaceContainer}"
+            BorderBrush="{DynamicResource OutlineVariant}"
+            BorderThickness="1"
+            Padding="24">
+        <StackPanel>
+            <TextBlock x:Name="TitleTxt"
+                       Style="{StaticResource TitleMedium}"
+                       FontSize="18"
+                       Margin="0,0,0,10" />
+            <TextBlock x:Name="MsgTxt"
+                       Style="{StaticResource BodyMedium}"
+                       Foreground="{DynamicResource OnSurfaceVariant}"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,14" />
+            <TextBox x:Name="InputBox"
+                     Visibility="Collapsed"
+                     Margin="0,0,0,18" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="CancelBtn"
+                        Style="{StaticResource OutlinedButton}"
+                        Content="Cancelar"
+                        Margin="0,0,10,0"
+                        Click="OnCancelClick" />
+                <Button x:Name="OkBtn"
+                        Content="Aceptar"
+                        Click="OnOkClick" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

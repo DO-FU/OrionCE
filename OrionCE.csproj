@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**;native\**</DefaultItemExcludes>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <StartupObject>OrionCE.Program</StartupObject>
+    <ApplicationIcon>Resources\orion.ico</ApplicationIcon>
+    <AssemblyName>OrionCE</AssemblyName>
+    <RootNamespace>OrionCE</RootNamespace>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <NebulaSdkDir Condition="'$(OrionPublicWebKit)' != ''">$(OrionPublicWebKit)</NebulaSdkDir>
+    <NebulaSdkDir Condition="'$(NebulaSdkDir)' == ''">$(MSBuildProjectDirectory)\sdk</NebulaSdkDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\Fonts\*.ttf" />
+    <Resource Include="Resources\orion.ico" />
+    <Resource Include="Resources\orion-logo-64.png" />
+    <Resource Include="Resources\Background.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="sdk\Orion\licenses\*.txt" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(MSBuildProjectDirectory)\sdk\Orion\*.dll" Exclude="$(MSBuildProjectDirectory)\sdk\Orion\Orion*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="obj\native\bin\OrionBackend.dll;obj\native\bin\orion_net.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="obj\native\bin\OrionEngineWK.dll" Link="engines\webkit\OrionEngineWK.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(NebulaSdkDir)\Release\bin\*.dll;$(NebulaSdkDir)\Release\bin\WebKit*Process.exe;$(NebulaSdkDir)\Release\bin\FFmpeg-LICENSE.txt" Exclude="$(NebulaSdkDir)\Release\bin\Orion*.dll" Condition="Exists('$(NebulaSdkDir)\Release\bin\WebKit2.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>engines\webkit\%(Filename)%(Extension)</Link>
+    </None>
+    <None Include="$(NebulaSdkDir)\Release\bin\WebKit.resources\**\*" Condition="Exists('$(NebulaSdkDir)\Release\bin\WebKit.resources')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>engines\webkit\WebKit.resources\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </None>
+  </ItemGroup>
+  <Target Name="CheckNativeRuntime" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(NebulaSdkDir)\Release\bin\WebKit2.dll')" Text="Missing Nebula WebKit SDK." />
+    <Exec Condition="'$(NativeBuilt)' != 'true' and '$(DesignTimeBuild)' != 'true'" Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\build.ps1&quot; -NativeOnly" />
+    <Error Condition="'$(DesignTimeBuild)' != 'true' and (!Exists('obj\native\bin\OrionBackend.dll') Or !Exists('obj\native\bin\OrionEngineWK.dll') Or !Exists('obj\native\bin\orion_net.dll'))" Text="Missing native build outputs." />
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
+  </ItemGroup>
+  <ItemGroup Condition="$(DefineConstants.Contains('MEDIA_QA'))">
+    <EmbeddedResource Include="tools\wpf-media.js" LogicalName="MediaQA.js" />
+  </ItemGroup>
+</Project>
+

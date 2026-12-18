@@ -1,0 +1,1516 @@
+<UserControl x:Class="OrionCE.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource Surface}"
+             Foreground="{DynamicResource OnSurface}"
+             FontFamily="{DynamicResource UiFont}"
+             Focusable="True"
+             PreviewKeyDown="OnSettingsKeyDown">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="244" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- M3 NAVIGATION DRAWER (COMPLETE BLOCK 1 PARITY WITH WINUI 3) -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource SurfaceContainerLow}"
+                BorderBrush="{DynamicResource OutlineVariant}"
+                BorderThickness="0,0,1,0"
+                Padding="14,18">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Configuración" Style="{StaticResource TitleLarge}" Margin="12,0,0,16" />
+
+                    <RadioButton x:Name="NavGen" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="gen" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoCfg}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="General" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavProf" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="prof" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoMenu}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Perfiles" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavApp" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="app" IsChecked="True" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoGrid}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Apariencia" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavTabs" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="tabs" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoTabs}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Pestañas" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavBrows" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="brows" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoWeb}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Navegación" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavPwd" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="pwd" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoTune}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Contraseñas" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavPriv" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="priv" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoTune}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Privacidad" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavSearch" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="search" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoWeb}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Buscador" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavChat" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="chat" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoChat}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Chat IA" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavSync" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="sync" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoDown}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Sincronización DB" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavKeys" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="keys" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoGrid}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Atajos" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavAdv" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="adv" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoTune}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Avanzado" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavAbout" GroupName="SettingsNav" Style="{StaticResource NavRailItem}" Tag="about" Checked="OnNavChecked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{StaticResource IcoCfg}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Acerca de" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <Border Height="1" Background="{DynamicResource OutlineVariant}" Margin="8,10,8,12" />
+
+                <Button Style="{StaticResource TextButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Tag="orionce://history" Click="OnOpenUrlClick">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{StaticResource IcoHist}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Historial" Foreground="{DynamicResource OnSurface}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource TextButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Tag="orionce://bookmarks" Click="OnOpenUrlClick">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{StaticResource IcoStar}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Marcadores" Foreground="{DynamicResource OnSurface}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource TextButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Tag="orionce://downloads" Click="OnOpenUrlClick">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{StaticResource IcoDown}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Descargas" Foreground="{DynamicResource OnSurface}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource TextButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Tag="orionce://extensions" Click="OnOpenUrlClick">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{StaticResource IcoExt}" FontFamily="{StaticResource IconFont}" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Extensiones" Foreground="{DynamicResource OnSurface}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- RIGHT CENTERED SETTINGS CONTENT -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="24,20">
+            <StackPanel MaxWidth="780" HorizontalAlignment="Stretch">
+                <TextBox x:Name="FilterBox"
+                         Tag="Buscar en configuración..."
+                         Margin="0,0,0,22"
+                         TextChanged="OnFilterChanged" />
+
+                <!-- GENERAL -->
+                <StackPanel x:Name="GenCard" Visibility="Collapsed">
+                    <TextBlock Text="General" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Orion CE se abre con" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Ventanas o página inicial al iniciar el navegador" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ComboBox x:Name="StartModeBox" Grid.Column="1" Width="250" SelectionChanged="OnGenChanged">
+                                <ComboBoxItem Content="Página de inicio OrionCE" Tag="start" />
+                                <ComboBoxItem Content="Página principal (URL)" Tag="home" />
+                                <ComboBoxItem Content="Pestañas de la última sesión" Tag="session" />
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Las nuevas pestañas se abren con" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Página inicial al abrir una pestaña nueva (Ctrl+T)" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ComboBox x:Name="NewTabModeBox" Grid.Column="1" Width="210" SelectionChanged="OnGenChanged">
+                                <ComboBoxItem Content="Página de inicio OrionCE" Tag="start" />
+                                <ComboBoxItem Content="Página principal (URL)" Tag="home" />
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Página principal" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="URL personalizada" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <TextBox x:Name="HomeUrlBox" Grid.Column="1" Tag="https://www.google.com" LostFocus="OnHomeUrlLostFocus" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Ubicación de descargas" FontWeight="Medium" FontSize="14" Margin="0,0,0,6" />
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="DlDirBox" Tag="Carpeta portable Downloads por defecto" LostFocus="OnHomeUrlLostFocus" Margin="0,0,10,0" />
+                                <Button Grid.Column="1" Style="{StaticResource OutlinedButton}" Content="Elegir carpeta..." Click="OnPickDlDirClick" />
+                            </Grid>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Preguntar dónde guardar cada archivo antes de descargar" VerticalAlignment="Center" />
+                                <CheckBox x:Name="AskDlChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnGenClick" />
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Quitar descargas completadas de la lista automáticamente" VerticalAlignment="Center" />
+                                <CheckBox x:Name="AutoClrDlChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnGenClick" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Idioma y navegador predeterminado" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Configura idioma preferido o abre Aplicaciones predeterminadas de Windows" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <ComboBox x:Name="LangBox" Width="130" Margin="0,0,8,0" SelectionChanged="OnGenChanged">
+                                    <ComboBoxItem Content="Español" Tag="es" />
+                                    <ComboBoxItem Content="English" Tag="en" />
+                                </ComboBox>
+                                <Button Style="{StaticResource OutlinedButton}" Content="Predeterminado..." Click="OnDefBrowserClick" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Mostrar advertencia antes de salir" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Confirma antes de cerrar si hay varias pestañas abiertas" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="ConfirmQuitChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnGenClick" />
+                        </Grid>
+                    </Border>
+
+                    <!-- IMPORT DATA FROM OTHER BROWSERS -->
+                    <Border Style="{StaticResource M3Card}">
+                        <StackPanel>
+                            <TextBlock Text="Importar datos desde otro navegador" FontWeight="Medium" FontSize="14" Margin="0,0,0,4" />
+                            <TextBlock Text="Elige el navegador de origen y qué elementos deseas traer a tu perfil" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,0,0,10" />
+                            <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <CheckBox x:Name="ImpBmChk" Content="Marcadores" IsChecked="True" Margin="0,0,16,0" />
+                                <CheckBox x:Name="ImpHistChk" Content="Historial (reciente)" IsChecked="True" Margin="0,0,16,0" />
+                                <CheckBox x:Name="ImpSearchChk" Content="Buscador predeterminado" IsChecked="False" Margin="0,0,16,0" />
+                                <CheckBox x:Name="ImpPwdChk" Content="Contraseñas (CSV)" />
+                            </WrapPanel>
+                            <TextBlock Text="Para traer contraseñas, selecciona el CSV exportado por tu navegador. Contiene contraseñas en texto claro. Elimínalo después de verificar la importación." TextWrapping="Wrap" FontSize="12" Margin="0,0,0,10" Foreground="{DynamicResource OnSurfaceVariant}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="ImpProvBox" Margin="0,0,10,0">
+                                    <ComboBoxItem Content="Microsoft Edge" Tag="Edge" IsSelected="True" />
+                                    <ComboBoxItem Content="Google Chrome" Tag="Chrome" />
+                                    <ComboBoxItem Content="Brave" Tag="Brave" />
+                                    <ComboBoxItem Content="Mozilla Firefox" Tag="Firefox" />
+                                </ComboBox>
+                                <Button x:Name="ImpBtn" Grid.Column="1" Content="Importar seleccionados" Click="OnImportClick" />
+                            </Grid>
+                            <TextBlock Text="Perfil de origen" Margin="0,10,0,4" FontSize="12" />
+                            <ComboBox x:Name="ImpProfileBox" />
+                            <TextBlock x:Name="ImpStatTxt"
+                                       Text="Listo para importar marcadores, historial y configuración desde Windows."
+                                       Foreground="{DynamicResource OnSurfaceVariant}"
+                                       FontSize="12"
+                                       Margin="0,10,0,0"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border Margin="0,14,0,0" CornerRadius="12" Background="{DynamicResource SurfaceContainerLow}" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="Diagnóstico y registros" FontWeight="Medium" FontSize="14" />
+                            <TextBlock Text="Se guardan eventos locales y códigos de error. Revisa el informe antes de compartirlo. Se excluyen direcciones, historial y contraseñas." TextWrapping="Wrap" FontSize="12" Margin="0,6,0,12" />
+                            <WrapPanel>
+                                <Button Content="Ver informe" Click="OnViewReport" Margin="0,0,8,0" />
+                                <Button Content="Guardar informe…" Click="OnSaveReport" Margin="0,0,8,0" />
+                                <Button Content="Borrar registros" Click="OnClearReport" />
+                            </WrapPanel>
+                            <TextBox x:Name="ReportText" Visibility="Collapsed" IsReadOnly="True" MaxHeight="180" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- PROFILES -->
+                <StackPanel x:Name="ProfCard" Visibility="Collapsed">
+                    <TextBlock Text="Perfiles" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Crear un perfil" FontWeight="Medium" FontSize="14" Margin="0,0,0,8" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="NewProfBox" Tag="Nombre del perfil (ej. Trabajo)" Margin="0,0,8,0" />
+                                <ComboBox x:Name="ProfColBox" Grid.Column="1" Margin="0,0,8,0">
+                                    <ComboBoxItem Content="Azul" Tag="blue" IsSelected="True" />
+                                    <ComboBoxItem Content="Lavanda" Tag="purple" />
+                                    <ComboBoxItem Content="Esmeralda" Tag="emerald" />
+                                    <ComboBoxItem Content="Ámbar" Tag="amber" />
+                                    <ComboBoxItem Content="Rosa" Tag="rose" />
+                                </ComboBox>
+                                <Button Grid.Column="2" Content="Crear perfil" Click="OnAddProfClick" />
+                            </Grid>
+                            <TextBlock x:Name="ProfStatTxt" Text="Cada perfil guarda su historial, marcadores y contraseñas por separado." Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}">
+                        <StackPanel>
+                            <TextBlock Text="Perfiles disponibles" FontWeight="Medium" FontSize="14" Margin="0,0,0,10" />
+                            <ItemsControl x:Name="ProfList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource SurfaceContainerLow}" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <DockPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                                                    <Border Width="32" Height="32" CornerRadius="16" Margin="0,0,10,0" Background="{Binding Tint}">
+                                                        <TextBlock Text="{Binding Initial}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" FontWeight="Bold"/>
+                                                    </Border>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="Medium" FontSize="14" />
+                                                        <TextBlock Text="{Binding Info}" TextWrapping="Wrap" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                    <Button Style="{StaticResource OutlinedButton}" Content="Abrir ventana" Margin="0,0,6,0" Click="OnProfLaunchClick" />
+                                                    <Button Style="{StaticResource TonalButton}" Content="Predeterminar" Margin="0,0,6,0" Click="OnProfDefClick" />
+                                                    <Button Style="{StaticResource TextButton}" Content="Eliminar" IsEnabled="{Binding CanDelete}" Click="OnProfDelClick" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- APPEARANCE & TYPOGRAPHY -->
+                <StackPanel x:Name="AppCard">
+                    <TextBlock Text="Apariencia" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Aspecto general" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Se aplica en vivo a las barras, tarjetas y sitios web" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource TonalButton}" Content="Alternar Claro/Oscuro" Margin="0,0,8,0" Click="OnQuickToggleTheme" />
+                                <ComboBox x:Name="ThemeBox" Width="160" SelectionChanged="OnThemeChanged">
+                                    <ComboBoxItem Content="Sistema" Tag="system" />
+                                    <ComboBoxItem Content="Claro" Tag="light" />
+                                    <ComboBoxItem Content="Oscuro" Tag="dark" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Tema de color (Material You)" FontWeight="Medium" FontSize="14" />
+                            <TextBlock Text="Elige la paleta tonal opaca del navegador" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,12" />
+                            <ItemsControl x:Name="SwatchList">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Width="34"
+                                                Height="34"
+                                                Margin="0,0,10,0"
+                                                ToolTip="{Binding Name}"
+                                                Cursor="Hand"
+                                                Click="OnSwatchClick">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Width="32"
+                                                            Height="32"
+                                                            CornerRadius="16"
+                                                            Background="{Binding AccentHex}"
+                                                            BorderBrush="{DynamicResource OnSurface}"
+                                                            BorderThickness="1.5" />
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Disposición de pestañas" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Vertical colapsable (Zen / Edge) o estándar horizontal" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ComboBox x:Name="TabModeBox" Grid.Column="1" Width="210" SelectionChanged="OnTabModeChanged">
+                                <ComboBoxItem Content="Vertical (Zen / Edge)" Tag="vert" />
+                                <ComboBoxItem Content="Estándar (horizontal)" Tag="horiz" />
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Mostrar barra de marcadores" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Muestra tus sitios guardados bajo la barra de direcciones" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="BookBarChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnBookBarClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Tipografía de la interfaz (UI)" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Aplicada en vivo a barras y menús de OrionCE" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ComboBox x:Name="FontBox" Grid.Column="1" Width="210" SelectionChanged="OnFontChanged">
+                                <ComboBoxItem Content="Roboto (Integrada)" Tag="Roboto" />
+                                <ComboBoxItem Content="Segoe UI" Tag="Segoe UI" />
+                                <ComboBoxItem Content="Arial" Tag="Arial" />
+                                <ComboBoxItem Content="Calibri" Tag="Calibri" />
+                                <ComboBoxItem Content="Georgia" Tag="Georgia" />
+                                <ComboBoxItem Content="Verdana" Tag="Verdana" />
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}">
+                        <StackPanel>
+                            <TextBlock Text="Fuentes web (estilo Microsoft Edge)" FontWeight="Medium" FontSize="14" Margin="0,0,0,4" />
+                            <TextBlock Text="Las preferencias de fuente se aplican a sitios sin tipografía fija" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,0,0,12" />
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Fuente estándar" VerticalAlignment="Center" />
+                                <ComboBox x:Name="WebStdBox" Grid.Column="1" Width="210" SelectionChanged="OnWebFontChanged">
+                                    <ComboBoxItem Content="Times New Roman" Tag="Times New Roman" />
+                                    <ComboBoxItem Content="Segoe UI" Tag="Segoe UI" />
+                                    <ComboBoxItem Content="Arial" Tag="Arial" />
+                                    <ComboBoxItem Content="Georgia" Tag="Georgia" />
+                                    <ComboBoxItem Content="Verdana" Tag="Verdana" />
+                                    <ComboBoxItem Content="Calibri" Tag="Calibri" />
+                                </ComboBox>
+                            </Grid>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Fuente serif" VerticalAlignment="Center" />
+                                <ComboBox x:Name="WebSerifBox" Grid.Column="1" Width="210" SelectionChanged="OnWebFontChanged">
+                                    <ComboBoxItem Content="Times New Roman" Tag="Times New Roman" />
+                                    <ComboBoxItem Content="Georgia" Tag="Georgia" />
+                                    <ComboBoxItem Content="Calibri" Tag="Calibri" />
+                                </ComboBox>
+                            </Grid>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Fuente sans-serif" VerticalAlignment="Center" />
+                                <ComboBox x:Name="WebSansBox" Grid.Column="1" Width="210" SelectionChanged="OnWebFontChanged">
+                                    <ComboBoxItem Content="Arial" Tag="Arial" />
+                                    <ComboBoxItem Content="Segoe UI" Tag="Segoe UI" />
+                                    <ComboBoxItem Content="Verdana" Tag="Verdana" />
+                                    <ComboBoxItem Content="Calibri" Tag="Calibri" />
+                                </ComboBox>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Fuente de ancho fijo" VerticalAlignment="Center" />
+                                <ComboBox x:Name="WebMonoBox" Grid.Column="1" Width="210" SelectionChanged="OnWebFontChanged">
+                                    <ComboBoxItem Content="Consolas" Tag="Consolas" />
+                                    <ComboBoxItem Content="Courier New" Tag="Courier New" />
+                                </ComboBox>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- TABS, SLEEP TABS & BACKGROUND PLAYBACK -->
+                <StackPanel x:Name="TabsCard" Visibility="Collapsed">
+                    <TextBlock Text="Pestañas y rendimiento" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Suspender pestañas inactivas (Sleep Tabs)" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Libera memoria RAM suspendiendo pestañas en segundo plano tras inactividad" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ComboBox x:Name="SleepBox" Grid.Column="1" Width="200" SelectionChanged="OnPerfChanged">
+                                <ComboBoxItem Content="Desactivado" Tag="0" />
+                                <ComboBoxItem Content="5 minutos" Tag="5" />
+                                <ComboBoxItem Content="15 minutos" Tag="15" />
+                                <ComboBoxItem Content="30 minutos" Tag="30" />
+                                <ComboBoxItem Content="60 minutos" Tag="60" />
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Reproducción continua en segundo plano" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Mantiene audio y video activos al cambiar de pestaña en WebKit" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="BgPlayChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Abrir pestaña nueva junto a la actual" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Inserta las nuevas pestañas justo después de la activa" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="NextTabChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Aceleración gráfica por hardware (GPU / FFmpeg)" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Desactívalo para usar renderizado y decodificación por software CPU (al reiniciar)" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="HwAccelChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Conexiones acelerador de descargas (IDM)" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Segmentos paralelos HTTP Range para máxima velocidad" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ComboBox x:Name="IdmSegBox" Grid.Column="1" Width="180" SelectionChanged="OnPerfChanged">
+                                <ComboBoxItem Content="4 segmentos" Tag="4" />
+                                <ComboBoxItem Content="8 segmentos (IDM)" Tag="8" />
+                                <ComboBoxItem Content="12 segmentos" Tag="12" />
+                                <ComboBoxItem Content="16 segmentos" Tag="16" />
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Mostrar favicons dentro de las pestañas" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Oculta los íconos de sitio en la tira de pestañas si prefieres solo títulos" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="ShowFavChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Activar nueva pestaña al abrir enlaces" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Cambia el foco automáticamente cuando un sitio abre una pestaña nueva" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="ActLinkChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Volver a la última pestaña activa al cerrar" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Al cerrar la pestaña actual regresa a la visitada previamente" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="RetLastChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Evitar cerrar pestañas fijadas" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Fija o desfija cualquier pestaña con clic derecho" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="ProtPinChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Cerrar ventana con la última pestaña" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Cierra la ventana de OrionCE en lugar de abrir una pestaña nueva" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="CloseLastChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Reabrir pestaña cerrada con Ctrl+Z / Ctrl+Shift+T" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Permite restaurar pestañas cerradas recientemente" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="CtrlZChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Usar Ctrl+1 a Ctrl+9 para cambiar de pestaña" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Atajos numéricos directos hacia las pestañas abiertas" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="CtrlNumChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Agrupación de pestañas por nombre y color" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Permite organizar, etiquetar y contraer grupos desde clic derecho" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="TabGrpChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Vista previa de pestañas al pasar el ratón" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Muestra título completo, dominio, grupo y estado de la pestaña" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="TabPrevChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Mostrar consumo de memoria RAM en pestañas" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Incluye memoria estimada por proceso dentro de la vista previa" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="TabMemChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPerfClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}">
+                        <StackPanel>
+                            <TextBlock Text="Compatibilidad de Códecs y Hardware" FontWeight="Medium" FontSize="14" Margin="0,0,0,6" />
+                            <TextBlock x:Name="HwCodecTxt" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- BROWSING -->
+                <StackPanel x:Name="BrowsCard" Visibility="Collapsed">
+                    <TextBlock Text="Navegación" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Mostrar dirección web completa" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Muestra protocolo y ruta completa o solo el dominio cuando la barra no tiene foco" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="FullUrlChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnBrowsClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Abrir marcadores en pestaña nueva" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Conserva tu pestaña actual al hacer clic en un marcador" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="BookNewChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnBrowsClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Evitar que ESC salga de pantalla completa" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Mantén F11 como tecla dedicada para salir de pantalla completa" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="KeepEscChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnBrowsClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Tamaño mínimo de fuente en páginas (Accesibilidad)" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Aplica inmediatamente al motor Nebula-WebKit" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ComboBox x:Name="MinFontBox" Grid.Column="1" Width="160" SelectionChanged="OnPrivacyComboChanged">
+                                <ComboBoxItem Content="Sin mínimo" Tag="0" />
+                                <ComboBoxItem Content="10 px" Tag="10" />
+                                <ComboBoxItem Content="12 px" Tag="12" />
+                                <ComboBoxItem Content="14 px" Tag="14" />
+                                <ComboBoxItem Content="16 px" Tag="16" />
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <!-- PASSWORDS -->
+                <StackPanel x:Name="PwdCard" Visibility="Collapsed">
+                    <TextBlock Text="Contraseñas (Llavero DPAPI)" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Ofrecer guardar contraseñas al iniciar sesión" VerticalAlignment="Center" />
+                                <CheckBox x:Name="OfferSaveChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPwdPrefClick" />
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Autocompletar contraseñas guardadas al cargar sitios" VerticalAlignment="Center" />
+                                <CheckBox x:Name="OfferFillChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPwdPrefClick" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Agregar credencial manualmente" FontWeight="Medium" FontSize="14" Margin="0,0,0,8" />
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="PwdSiteBox" Tag="https://sitio.com" Margin="0,0,8,0" />
+                                <TextBox x:Name="PwdUserBox" Grid.Column="1" Tag="Usuario o correo" />
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <PasswordBox x:Name="PwdPassBox" Margin="0,0,8,0" />
+                                <Button Grid.Column="1" Content="Guardar credencial" Click="OnAddPwdClick" />
+                            </Grid>
+                            <TextBlock x:Name="PwdStatTxt" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="220" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Contraseñas guardadas" FontWeight="Medium" FontSize="14" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Style="{StaticResource OutlinedButton}" Content="Importar CSV" Margin="0,0,6,0" Click="OnImpPwdClick" />
+                                <Button Grid.Column="2" Style="{StaticResource OutlinedButton}" Content="Exportar CSV" Margin="0,0,8,0" Click="OnExpPwdClick" />
+                                <TextBox x:Name="PwdSearchBox" Grid.Column="3" Tag="Filtrar..." TextChanged="OnPwdSearchChanged" />
+                            </Grid>
+                            <ItemsControl x:Name="PwdList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource SurfaceContainerLow}" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,0,6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Url}" FontWeight="Medium" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding User}" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                    <Button Style="{StaticResource OutlinedButton}" Content="Copiar clave" Margin="0,0,6,0" Click="OnCopyPwdClick" />
+                                                    <Button Style="{StaticResource TextButton}" Content="Eliminar" Click="OnDelPwdClick" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- PRIVACY & SITE CONTROLS -->
+                <StackPanel x:Name="PrivCard" Visibility="Collapsed">
+                    <TextBlock Text="Privacidad y sitios" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="OrionCE Shield (Bloqueador global uBlock / AdGuard / EasyList)" FontWeight="Medium" FontSize="14" Margin="0,0,0,4" />
+                            <TextBlock Text="Bloquea anuncios, rastreadores y ventanas emergentes (popunders) a nivel de motor WebKit sin depender de extensiones externas" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10" />
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Activar bloqueador global de anuncios y rastreadores" VerticalAlignment="Center" />
+                                <CheckBox x:Name="ShieldChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnShieldClick" />
+                            </Grid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Bloquear ventanas emergentes / popunders publicitarios" VerticalAlignment="Center" />
+                                <CheckBox x:Name="PopBlkChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnShieldClick" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="UpdShieldBtn" Style="{StaticResource TonalButton}" Content="Actualizar listas (uBlock / AdGuard / EasyList)" Margin="0,0,10,0" Click="OnUpdShieldClick" />
+                                <TextBlock x:Name="ShieldStatTxt" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Bloqueador nativo de rastreadores y anuncios" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Activa el filtrado integrado de contenido y prevención de rastreo en WebKit" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ComboBox x:Name="TrackBox" Grid.Column="1" Width="180" SelectionChanged="OnPrivacyComboChanged">
+                                <ComboBoxItem Content="Desactivado" Tag="0" />
+                                <ComboBoxItem Content="Estándar" Tag="1" />
+                                <ComboBoxItem Content="Estricto" Tag="2" />
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Actualizar conexiones a HTTPS automáticamente" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Cifra las peticiones cuando el sitio soporta HTTPS" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="HttpsChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPrivacyChanged" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Habilitar JavaScript" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Se aplica desde la siguiente navegación en todas las pestañas" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="JsToggle" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPrivacyChanged" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Eliminar rastreadores de las URLs" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Quita parámetros utm_*, fbclid, gclid y enlaces de seguimiento al navegar" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ComboBox x:Name="StripTrkBox" Grid.Column="1" Width="180" SelectionChanged="OnPrivacyComboChanged">
+                                <ComboBoxItem Content="Desactivado" Tag="0" />
+                                <ComboBoxItem Content="Estándar" Tag="1" />
+                                <ComboBoxItem Content="Estricto" Tag="2" />
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="User-Agent personalizado" FontWeight="Medium" FontSize="14" Margin="0,0,0,6" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="CustomUaBox" Tag="Dejar vacío para usar Chrome 152 Windows predeterminado" Margin="0,0,8,0" />
+                                <Button Grid.Column="1" Style="{StaticResource TonalButton}" Content="Aplicar" Margin="0,0,6,0" Click="OnSaveUaClick" />
+                                <Button Grid.Column="2" Style="{StaticResource OutlinedButton}" Content="Restaurar" Click="OnResetUaClick" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Desactivar registro de historial" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="No guarda nuevas visitas en la base de datos local" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="NoHistChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnPrivacyChanged" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Bloquear cookies de terceros (ITP)" FontWeight="Medium" FontSize="14" />
+                                    <TextBlock Text="Acepta cookies solo del dominio principal y habilita prevención inteligente de rastreo" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="Blk3pChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnCookieOptClick" />
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Borrar cookies, caché y datos de sitios al salir" FontWeight="Medium" FontSize="14" />
+                                    <TextBlock Text="Limpia cookies.db, localStorage, IndexedDB y caché al cerrar OrionCE" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <CheckBox x:Name="ClrExitChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnCookieOptClick" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}">
+                        <StackPanel>
+                            <TextBlock Text="Datos de navegación y restablecimiento" FontWeight="Medium" FontSize="14" />
+                            <TextBlock x:Name="PrivMsgTxt" Text="Limpia cookies, historial, caché o restablece la configuración" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,12" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="ClrNowBtn" Style="{StaticResource TonalButton}" Content="Borrar cookies y datos ahora" Margin="0,0,8,0" Click="OnClearDataNowClick" />
+                                <Button Style="{StaticResource OutlinedButton}" Content="Limpiar historial" Margin="0,0,8,0" Click="OnClearHistClick" />
+                                <Button Style="{StaticResource OutlinedButton}" Content="Vaciar caché" Margin="0,0,8,0" Click="OnClearCacheClick" />
+                                <Button Style="{StaticResource TextButton}" Content="Restablecer OrionCE" Click="OnResetAllClick" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- SEARCH ENGINE & AUTOCOMPLETE -->
+                <StackPanel x:Name="SearchCard" Visibility="Collapsed">
+                    <TextBlock Text="Buscador y autocompletado" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Motor de búsqueda en la barra de direcciones" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Google, Bing y buscadores de privacidad" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ComboBox x:Name="SearchBox"
+                                      Grid.Column="1"
+                                      Width="240"
+                                      DisplayMemberPath="Name"
+                                      SelectedValuePath="Id"
+                                      SelectionChanged="OnSearchChanged" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}">
+                        <StackPanel>
+                            <TextBlock Text="Sugerencias de autocompletado en barra URL" FontWeight="Medium" FontSize="14" Margin="0,0,0,10" />
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Incluir historial de navegación" VerticalAlignment="Center" />
+                                <CheckBox x:Name="SugHistChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnSearchSugClick" />
+                            </Grid>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Incluir marcadores guardados" VerticalAlignment="Center" />
+                                <CheckBox x:Name="SugBookChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnSearchSugClick" />
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Incluir pestañas abiertas" VerticalAlignment="Center" />
+                                <CheckBox x:Name="SugTabsChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnSearchSugClick" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- CHAT IA: CLEAN SEPARATION BETWEEN LOCAL AND API -->
+                <StackPanel x:Name="ChatCard" Visibility="Collapsed">
+                    <TextBlock Text="Chat IA nativo" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+
+                    <Border Style="{StaticResource M3Card}">
+                        <StackPanel>
+                            <TextBlock Text="Elige cómo ejecutar el asistente sin mezclar credenciales:" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12.5" Margin="0,0,0,12" />
+
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton x:Name="LocalChatBtn"
+                                             Grid.Column="0"
+                                             GroupName="SettingsChatMode"
+                                             Style="{StaticResource M3SegmentBtn}"
+                                             Content="Modo Local (Ollama / LM Studio)"
+                                             Margin="0,0,6,0"
+                                             Checked="OnChatModeChecked" />
+                                <RadioButton x:Name="ApiChatBtn"
+                                             Grid.Column="1"
+                                             GroupName="SettingsChatMode"
+                                             Style="{StaticResource M3SegmentBtn}"
+                                             Content="Modo API (OpenAI / Anthropic / Gemini / xAI)"
+                                             Margin="6,0,0,0"
+                                             Checked="OnChatModeChecked" />
+                            </Grid>
+
+                            <StackPanel x:Name="LocalChatPane">
+                                <TextBlock Text="Motor local (sin API Key, conectado a tu PC o red local)" Foreground="{DynamicResource Primary}" FontWeight="Medium" FontSize="12.5" Margin="0,0,0,12" />
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Servidor local" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="LocalProvBox" Grid.Column="1" SelectionChanged="OnChatCfgChanged">
+                                        <ComboBoxItem Content="Ollama" Tag="Ollama" />
+                                        <ComboBoxItem Content="LM Studio" Tag="LM Studio" />
+                                    </ComboBox>
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Endpoint local" VerticalAlignment="Center" />
+                                    <TextBox x:Name="EpBox" Grid.Column="1" Tag="http://127.0.0.1:11434" LostFocus="OnChatTextLostFocus" />
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Modelo local" VerticalAlignment="Center" />
+                                    <TextBox x:Name="LocalModBox" Grid.Column="1" Tag="llama3.2" LostFocus="OnChatTextLostFocus" />
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel x:Name="ApiChatPane" Visibility="Collapsed">
+                                <TextBlock Text="API en la nube (usa tu propia clave sin servidor local)" Foreground="{DynamicResource Primary}" FontWeight="Medium" FontSize="12.5" Margin="0,0,0,12" />
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Proveedor API" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="ApiProvBox" Grid.Column="1" SelectionChanged="OnChatCfgChanged">
+                                        <ComboBoxItem Content="OpenAI" Tag="OpenAI" />
+                                        <ComboBoxItem Content="Anthropic" Tag="Anthropic" />
+                                        <ComboBoxItem Content="Gemini" Tag="Gemini" />
+                                        <ComboBoxItem Content="xAI" Tag="xAI" />
+                                    </ComboBox>
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Modelo" VerticalAlignment="Center" />
+                                    <TextBox x:Name="ApiModBox" Grid.Column="1" Tag="gpt-4o-mini / gemini-2.5-flash" LostFocus="OnChatTextLostFocus" />
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="API Key" VerticalAlignment="Center" />
+                                    <PasswordBox x:Name="KeyBox" Grid.Column="1" LostFocus="OnChatTextLostFocus" />
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- SELF-HOSTED DATABASE SYNC -->
+                <StackPanel x:Name="SyncCard" Visibility="Collapsed">
+                    <TextBlock Text="Sincronización DB propia" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+
+                    <Border Style="{StaticResource M3Card}">
+                        <StackPanel>
+                            <TextBlock Text="Conecta tu propia base de datos SQLite, PostgreSQL o MySQL/MariaDB. Al conectar se ejecuta automáticamente CREATE TABLE IF NOT EXISTS orionce_sync_v1 y se cifran tus marcadores e historial con AES-256-GCM."
+                                       Foreground="{DynamicResource OnSurfaceVariant}"
+                                       FontSize="12.5"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,14" />
+
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="URL DB (opcional)" VerticalAlignment="Center" />
+                                <TextBox x:Name="SyncUrlBox" Grid.Column="1" Tag="postgres://user:pass@host:5432/db | mysql://... | sqlite:///ruta.db" LostFocus="OnSyncTextLostFocus" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Motor de DB" VerticalAlignment="Center" />
+                                <ComboBox x:Name="SyncProvBox" Grid.Column="1" SelectionChanged="OnSyncProvChanged">
+                                    <ComboBoxItem Content="SQLite (Archivo local portable)" Tag="0" />
+                                    <ComboBoxItem Content="PostgreSQL" Tag="1" />
+                                    <ComboBoxItem Content="MySQL / MariaDB" Tag="2" />
+                                </ComboBox>
+                            </Grid>
+
+                            <Grid x:Name="SyncRemoteRow1" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="100" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Host y Puerto" VerticalAlignment="Center" />
+                                <TextBox x:Name="SyncHostBox" Grid.Column="1" Tag="127.0.0.1 o tu-servidor.com" Margin="0,0,8,0" LostFocus="OnSyncTextLostFocus" />
+                                <TextBox x:Name="SyncPortBox" Grid.Column="2" Tag="5432" LostFocus="OnSyncTextLostFocus" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="SyncDbLbl" Text="Archivo SQLite" VerticalAlignment="Center" />
+                                <TextBox x:Name="SyncDbBox" Grid.Column="1" Tag="Ruta .db o nombre de la base de datos" LostFocus="OnSyncTextLostFocus" />
+                            </Grid>
+
+                            <Grid x:Name="SyncRemoteRow2" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Usuario y Clave DB" VerticalAlignment="Center" />
+                                <TextBox x:Name="SyncUserBox" Grid.Column="1" Tag="Usuario DB" Margin="0,0,8,0" LostFocus="OnSyncTextLostFocus" />
+                                <PasswordBox x:Name="SyncPassBox" Grid.Column="2" />
+                            </Grid>
+
+                            <Grid x:Name="SyncRemoteRow3" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Requerir SSL/TLS" VerticalAlignment="Center" />
+                                <CheckBox x:Name="SyncSslChk" Grid.Column="1" Style="{StaticResource M3Switch}" HorizontalAlignment="Left" Click="OnSyncSslClick" />
+                            </Grid>
+
+                            <Border Height="1" Background="{DynamicResource OutlineVariant}" Margin="0,4,0,14" />
+
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Nombre de bóveda" VerticalAlignment="Center" />
+                                <TextBox x:Name="SyncVaultBox" Grid.Column="1" Tag="default" LostFocus="OnSyncTextLostFocus" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Clave de cifrado (E2E)" VerticalAlignment="Center" />
+                                <PasswordBox x:Name="SyncKeyBox" Grid.Column="1" />
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Button x:Name="SyncTestBtn"
+                                        Style="{StaticResource OutlinedButton}"
+                                        Content="Probar conexión y crear tabla"
+                                        Margin="0,0,10,0"
+                                        Click="OnSyncTestClick" />
+                                <Button x:Name="SyncRunBtn"
+                                        Content="Sincronizar ahora"
+                                        Click="OnSyncMergeClick" />
+                            </StackPanel>
+
+                            <Border Background="{DynamicResource SurfaceContainerLow}"
+                                    BorderBrush="{DynamicResource OutlineVariant}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12,10">
+                                <TextBlock x:Name="SyncStatTxt"
+                                           Text="Listo para conectar y crear la tabla orionce_sync_v1."
+                                           Foreground="{DynamicResource OnSurfaceVariant}"
+                                           FontSize="12.5"
+                                           TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- CUSTOMIZABLE KEYBOARD SHORTCUTS -->
+                <StackPanel x:Name="KeysCard" Visibility="Collapsed">
+                    <TextBlock Text="Atajos de teclado" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Combinaciones personalizables" FontWeight="Medium" FontSize="14" />
+                                <TextBlock x:Name="KeyStatTxt" Text="Haz clic en un atajo y presiona una nueva combinación (Ctrl/Alt + tecla o F1..F12). ESC cancela." Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource OutlinedButton}" Content="Restaurar predeterminados" Click="OnResetKeysClick" Margin="12,0,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}">
+                        <ItemsControl x:Name="KeyList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource SurfaceContainerLow}"
+                                            BorderBrush="{DynamicResource OutlineVariant}"
+                                            BorderThickness="1"
+                                            CornerRadius="10"
+                                            Padding="12,8"
+                                            Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Label}" FontWeight="Medium" FontSize="13.5" VerticalAlignment="Center" />
+                                            <Button Grid.Column="1"
+                                                    Style="{StaticResource TonalButton}"
+                                                    MinWidth="126"
+                                                    Content="{Binding Combo}"
+                                                    Margin="0,0,6,0"
+                                                    Click="OnCapKeyClick" />
+                                            <Button Grid.Column="2"
+                                                    Style="{StaticResource TextButton}"
+                                                    Content="Restaurar"
+                                                    Click="OnResetOneKeyClick" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </StackPanel>
+
+                <!-- ADVANCED -->
+                <StackPanel x:Name="AdvCard" Visibility="Collapsed">
+                    <TextBlock Text="Avanzado" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Formatear documentos JSON" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Aplica sangría y vista legible al abrir respuestas application/json" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="FmtJsonChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnAdvClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Permitir instalar extensiones de Chrome (.crx)" VerticalAlignment="Center" />
+                                <CheckBox x:Name="AllowCrxChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnAdvClick" />
+                            </Grid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Permitir instalar extensiones de Firefox (.xpi)" VerticalAlignment="Center" />
+                                <CheckBox x:Name="AllowXpiChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnAdvClick" />
+                            </Grid>
+                            <Button Style="{StaticResource OutlinedButton}" HorizontalAlignment="Left" Content="Administrar extensiones..." Tag="orionce://extensions" Click="OnOpenUrlClick" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ABOUT ORION CE -->
+                <StackPanel x:Name="AboutCard" Visibility="Collapsed">
+                    <TextBlock Text="Acerca de Orion CE" Style="{StaticResource TitleLarge}" Margin="0,0,0,14" />
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Image Source="pack://application:,,,/Resources/orion-logo-64.png"
+                                   Width="56"
+                                   Height="56"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   Margin="0,0,16,0" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Orion CE (Community Edition)" FontSize="20" FontWeight="Bold" />
+                                <TextBlock x:Name="AboutVerTxt" Foreground="{DynamicResource Primary}" FontSize="13.5" FontWeight="Medium" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <Button Grid.Column="2" Style="{StaticResource OutlinedButton}" Content="Copiar info" VerticalAlignment="Center" Click="OnCopyAboutClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Arquitectura y motor" FontWeight="Medium" FontSize="14.5" Margin="0,0,0,10" />
+                            <TextBlock x:Name="AboutEngTxt" Foreground="{DynamicResource OnSurface}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Text="• Interfaz: C# .NET 10 / WPF puro Material Design 3 con renderizado nativo HwndHost + ANGLE / DirectComposition." Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,4" />
+                            <TextBlock Text="• Multimedia y DRM: Decodificación híbrida FFmpeg (H.264, HEVC, VP9, AV1, AAC, Opus) con fallback automático a CPU, soporte MSE fMP4 y EME V3 (PlayReady, ClearKey y CDM abierto)." Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,4" />
+                            <TextBlock Text="• Privacidad: OrionCE Shield integrado (EasyList / uBlock / AdGuard + bloqueo de popunders) y llavero local cifrado DPAPI." Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12.5" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}">
+                        <StackPanel>
+                            <TextBlock Text="Esquema de versiones (SemVer)" FontWeight="Medium" FontSize="14.5" Margin="0,0,0,6" />
+                            <TextBlock Text="• v1.0.0 base: [Mayor].[Parche].[Fix] — El tercer dígito representa correcciones puntuales (fixes), el segundo mejoras/parches de funcionalidad, y el primero cambios mayores de arquitectura o interfaz." Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12.5" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

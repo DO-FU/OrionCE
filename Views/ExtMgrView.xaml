@@ -1,0 +1,306 @@
+<UserControl x:Class="OrionCE.Views.ExtMgrView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource Surface}"
+             Foreground="{DynamicResource OnSurface}"
+             FontFamily="{DynamicResource UiFont}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20">
+        <Grid MaxWidth="860" HorizontalAlignment="Stretch">
+            <!-- MAIN LIST & CATALOG PANE -->
+            <StackPanel x:Name="ListPane">
+                <Grid Margin="0,0,0,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Extensiones (Firefox .xpi / Chromium .crx)" Style="{StaticResource TitleLarge}" />
+                        <TextBlock Text="Gestiona extensiones Blink y Gecko instaladas, revisa sus propiedades o instala paquetes locales"
+                                   Foreground="{DynamicResource OnSurfaceVariant}"
+                                   FontSize="13"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Content="Instalar .xpi / .crx"
+                            VerticalAlignment="Center"
+                            Click="OnInstallLocalClick" />
+                </Grid>
+
+                <!-- INSTALLED EXTENSIONS AT TOP -->
+                <Border Style="{StaticResource M3Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Extensiones instaladas" Style="{StaticResource TitleMedium}" Margin="0,0,0,4" />
+                        <TextBlock Text="Motor nebula-webkit compila las reglas declarativeNetRequest hacia bloqueadores nativos WebKit y sirve moz-extension:// / chrome-extension://."
+                                   Foreground="{DynamicResource OnSurfaceVariant}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,12" />
+                        <ItemsControl x:Name="InstList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource SurfaceContainerLow}"
+                                            BorderBrush="{DynamicResource OutlineVariant}"
+                                            BorderThickness="1"
+                                            CornerRadius="10"
+                                            Padding="14,12"
+                                            Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="36" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid Grid.Column="0" Width="32" Height="32" VerticalAlignment="Center">
+                                                <Border CornerRadius="8" Background="{DynamicResource SecondaryContainer}">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasIconBmp}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding ShortTag}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource OnSecondaryContainer}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Image Source="{Binding IconBmp}" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            </Grid>
+                                            <StackPanel Grid.Column="1" Margin="10,0,12,0" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="14" />
+                                                    <TextBlock Text="{Binding Version}" Margin="8,2,0,0" FontSize="11.5" Foreground="{DynamicResource OnSurfaceVariant}" />
+                                                    <TextBlock Text="{Binding SizeText}" Margin="8,2,0,0" FontSize="11.5" Foreground="{DynamicResource OnSurfaceVariant}" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Style="{StaticResource TonalButton}" Height="32" Padding="14,0" Margin="0,0,8,0" Content="Detalles" Click="OnDetailsClick" />
+                                                <CheckBox Style="{StaticResource M3Switch}" IsChecked="{Binding IsEnabled, Mode=TwoWay}" Margin="0,0,10,0" Click="OnToggleExtClick" />
+                                                <Button Style="{StaticResource OutlinedButton}" Height="32" Padding="14,0" Content="Quitar" Click="OnRemoveExtClick" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- DIRECT CHROME WEB STORE (.CRX) INSTALLER -->
+                <Border Style="{StaticResource M3Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Instalar desde Chrome Web Store (.crx)" Style="{StaticResource TitleMedium}" Margin="0,0,0,8" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="CwsBox"
+                                     Height="42"
+                                     FontSize="13.5"
+                                     Padding="14,0"
+                                     Tag="Pega enlace de Chrome Web Store o ID de 32 letras (ej. cjpalhdlnbpafiamejdnhcphjbkeiagm)..." />
+                            <Button Grid.Column="1"
+                                    Height="42"
+                                    Margin="10,0,0,0"
+                                    Content="Instalar CRX"
+                                    Click="OnInstallCwsClick" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- SEARCH & MOZILLA ADD-ONS CATALOG BELOW -->
+                <Border Style="{StaticResource M3Card}">
+                    <StackPanel>
+                        <TextBlock Text="Catálogo Mozilla Add-ons (.xpi)" Style="{StaticResource TitleMedium}" Margin="0,0,0,12" />
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="QueryBox"
+                                     Height="42"
+                                     FontSize="13.5"
+                                     Padding="14,0"
+                                     Tag="Buscar complementos en Mozilla Add-ons (ej. Dark Reader, SponsorBlock)..."
+                                     KeyDown="OnQueryKeyDown" />
+                            <Button Grid.Column="1"
+                                    Height="42"
+                                    Margin="10,0,0,0"
+                                    Content="Buscar AMO"
+                                    Click="OnSearchClick" />
+                        </Grid>
+
+                        <Border x:Name="StatusCard"
+                                Background="{DynamicResource SecondaryContainer}"
+                                CornerRadius="10"
+                                Padding="12,10"
+                                Margin="0,0,0,12">
+                            <TextBlock x:Name="StatusTxt"
+                                       Text="Busca e instala extensiones compatibles con Firefox (.xpi) desde Mozilla AMO."
+                                       Foreground="{DynamicResource OnSecondaryContainer}"
+                                       FontSize="12.5"
+                                       TextWrapping="Wrap" />
+                        </Border>
+
+                        <ItemsControl x:Name="CatalogList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource SurfaceContainerLow}"
+                                            BorderBrush="{DynamicResource OutlineVariant}"
+                                            BorderThickness="1"
+                                            CornerRadius="10"
+                                            Padding="14,12"
+                                            Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="28" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{StaticResource IcoExt}"
+                                                       FontFamily="{StaticResource IconFont}"
+                                                       FontSize="18"
+                                                       Foreground="{DynamicResource Primary}"
+                                                       VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Margin="8,0,14,0" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="14" />
+                                                    <TextBlock Text="{Binding Version}" Margin="8,2,0,0" FontSize="11.5" Foreground="{DynamicResource OnSurfaceVariant}" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Summary}"
+                                                           Foreground="{DynamicResource OnSurfaceVariant}"
+                                                           FontSize="12"
+                                                           TextWrapping="Wrap"
+                                                           MaxHeight="36"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2"
+                                                    Style="{StaticResource TonalButton}"
+                                                    Height="32"
+                                                    Padding="16,0"
+                                                    Content="Instalar"
+                                                    VerticalAlignment="Center"
+                                                    Click="OnInstallCatalogClick" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- EXTENSION PROPERTIES / DETAILS PANEL (MATCHING EDGE DETAILS PAGE) -->
+            <StackPanel x:Name="DetailPane" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                    <Button Style="{StaticResource IconButton}" Width="34" Height="34" Margin="0,0,8,0" Click="OnBackToListClick" ToolTip="Volver">
+                        <TextBlock Text="{StaticResource IcoBack}" FontFamily="{StaticResource IconFont}" FontSize="19" />
+                    </Button>
+                    <TextBlock x:Name="DetHeadTxt" Text="Extensiones instaladas" Style="{StaticResource TitleLarge}" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <Border Style="{StaticResource M3Card}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="52" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0" Width="46" Height="46" VerticalAlignment="Center">
+                                <Border x:Name="DetFallback" CornerRadius="10" Background="{DynamicResource SecondaryContainer}">
+                                    <TextBlock x:Name="DetShortTxt" Text="E" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource OnSecondaryContainer}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <Image x:Name="DetIconImg" Width="42" Height="42" RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Grid>
+                            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="DetNameTxt" FontSize="18" FontWeight="Medium" />
+                                <TextBlock x:Name="DetMetaTxt" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12.5" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="DetEnChk" Grid.Column="2" Style="{StaticResource M3Switch}" Click="OnDetEnableClick" />
+                        </Grid>
+
+                        <TextBlock Text="Descripción" FontWeight="Medium" FontSize="14" Margin="0,0,0,4" />
+                        <TextBlock x:Name="DetDescTxt" Foreground="{DynamicResource OnSurfaceVariant}" TextWrapping="Wrap" Margin="0,0,0,16" />
+
+                        <TextBlock Text="Permisos" FontWeight="Medium" FontSize="14" Margin="0,0,0,6" />
+                        <ItemsControl x:Name="DetPermList" Margin="8,0,0,16">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12.5" Margin="0,2" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Acceso al sitio" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Controla dónde puede ejecutarse esta extensión" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ComboBox x:Name="DetSiteBox" Grid.Column="1" Width="210" SelectionChanged="OnDetPermChanged">
+                                <ComboBoxItem Content="En todos los sitios" Tag="all" />
+                                <ComboBoxItem Content="Al hacer clic" Tag="click" />
+                                <ComboBoxItem Content="Sitios específicos" Tag="custom" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Permitir scripts de usuario" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Autoriza ejecución de scripts declarados por la extensión" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="DetUsrChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnDetPermClick" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Permitir en modo privado" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Permite que la extensión funcione en sesiones privadas" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="DetPrivChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnDetPermClick" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Permitir el acceso a URLs de archivo" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Habilita la extensión sobre archivos file:// locales" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="DetFileChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnDetPermClick" />
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource OutlineVariant}" Margin="0,4,0,16" />
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="DetOptBtn"
+                                    Style="{StaticResource TonalButton}"
+                                    Content="Opciones de extensión"
+                                    Margin="0,0,10,0"
+                                    Click="OnDetOptionsClick" />
+                            <Button Style="{StaticResource OutlinedButton}"
+                                    Content="Quitar extensión"
+                                    Click="OnDetRemoveClick" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

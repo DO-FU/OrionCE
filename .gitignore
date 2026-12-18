@@ -1,0 +1,21 @@
+# BUILD OUTPUTS
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.log
+
+# LOCAL ENGINE SDK, DEPENDENCIES AND TOOL CACHE (NEVER COMMIT)
+sdk/
+native/vcpkg_installed/
+tools/*.zip
+tools/go/
+
+# LOCAL REFERENCE DOCS (NEVER PUBLISH)
+*.md
+
+# LOCAL PROFILES AND QA DATA
+MediaTestProfile/
+*.db
+*.sqlite
