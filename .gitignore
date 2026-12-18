@@ -14,7 +14,7 @@ tools/go/
 
 # LOCAL REFERENCE DOCS (NEVER PUBLISH)
 *.md
-!README.md
+!/README.md
 
 # LOCAL PROFILES AND QA DATA
 MediaTestProfile/
