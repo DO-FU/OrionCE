@@ -30,7 +30,7 @@ namespace OrionCE.Views
             Binding.DoNothing;
     }
 
-    public sealed record BookBarItem(string Name, string Url, double Width = 0, ImageSource? Icon = null);
+    public sealed record BookBarItem(string Name, string Url, double Width = 0, ImageSource? Icon = null, bool IsFolder = false, long FolderId = 0);
     public sealed record SugRow(string Kind, string Title, string Url);
 
     public partial class MainWin : Window, INotifyPropertyChanged
@@ -57,6 +57,7 @@ namespace OrionCE.Views
         private bool isFull;
         private bool chatWasOpen;
         private bool dockSync;
+        private readonly HashSet<string> dismissedCreds = new(StringComparer.OrdinalIgnoreCase);
         private bool syncTxt;
         private WindowState prevState = WindowState.Normal;
         private Win32Api.RECT prevRect;
@@ -113,6 +114,14 @@ namespace OrionCE.Views
             VertTabList.ItemsSource = tabSvc.Tabs;
             ChatList.ItemsSource = chatMsgs;
             DownList.ItemsSource = appRef.DownSvc?.Items;
+            if (appRef.DownSvc != null)
+            {
+                appRef.DownSvc.Items.CollectionChanged += (_, args) =>
+                {
+                    if (args.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add && IsActive)
+                        _ = Dispatcher.InvokeAsync(() => DownPopup.IsOpen = true, System.Windows.Threading.DispatcherPriority.Background);
+                };
+            }
             ExtPopList.ItemsSource = appRef.ExtSvc.Installed;
             PinnedExtList.ItemsSource = appRef.ExtSvc.Pinned;
             tabSvc.IconReady += OnBookIcon;
@@ -185,8 +194,13 @@ namespace OrionCE.Views
             ComponentDispatcher.ThreadFilterMessage += OnThreadFilterMsg;
             IntPtr hwnd = new WindowInteropHelper(this).Handle;
             HwndSource.FromHwnd(hwnd)?.AddHook(WndProc);
+            // ENABLE NATIVE WINDOWS 11 ROUNDED CORNERS & SUBTLE DROP SHADOW (LIKE EDGE)
+            int cornerPref = Win32Api.DWMWCP_ROUND;
+            try { _ = Win32Api.DwmSetWindowAttribute(hwnd, Win32Api.DWMWA_WINDOW_CORNER_PREFERENCE, ref cornerPref, sizeof(int)); } catch { }
             tabSvc.BindWindow(hwnd);
             tabSvc.BindSurface(BrowserSurf);
+            PopDownDirTxt.Text = $"Guardar en: {PortableEnv.DownDir}";
+            PopDownDirTxt.ToolTip = PortableEnv.DownDir;
             ApplyLayoutMode();
             if (!isPriv && !string.IsNullOrWhiteSpace(App.StartupUrl))
             {
@@ -254,8 +268,8 @@ namespace OrionCE.Views
         private void OnStateChanged(object? sender, EventArgs e)
         {
             if (isFull) return;
-            // COMPENSATE WINDOWCHROME MAXIMIZED OVERHANG SO TOP TABS AND LEFT EDGE NEVER CLIP.
-            RootFrame.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
+            // APPLYMINMAXINFO ALREADY BOUNDS MAXIMIZED WINDOW TO rcWork; KEEP ZERO MARGIN SO CHROME & CLOSE BUTTON SIT FLUSH LIKE EDGE.
+            RootFrame.Margin = new Thickness(0);
             string geo = WindowState == WindowState.Maximized
                 ? "M 2,0 H 9 V 7 M 0,2 H 7 V 9 H 0 Z"
                 : "M 0,0 H 9 V 9 H 0 Z";
@@ -315,13 +329,32 @@ namespace OrionCE.Views
 
         private void OnThreadFilterMsg(ref MSG msg, ref bool handled)
         {
+            const int wmLButtonDown = 0x0201;
+            const int wmRButtonDown = 0x0204;
             const int wmKeyDown = 0x0100;
             const int wmSysDown = 0x0104;
-            if (handled || (msg.message != wmKeyDown && msg.message != wmSysDown)) return;
+            if (handled) return;
 
             IntPtr fg = Win32Api.GetForegroundWindow();
             IntPtr mine = new WindowInteropHelper(this).Handle;
             if (!IsActive && fg != mine) return;
+
+            // CLEAR URLBOX FOCUS WHEN CLICKING INSIDE NATIVE WEBKIT HWND OR OUTSIDE WPF INPUTS
+            if (msg.message == wmLButtonDown || msg.message == wmRButtonDown)
+            {
+                IntPtr host = BrowserSurf.HostHwnd;
+                IntPtr view = tabSvc.ActiveTab?.Host?.Hwnd ?? IntPtr.Zero;
+                bool clickedWeb = (host != IntPtr.Zero && (msg.hwnd == host || Win32Api.IsChild(host, msg.hwnd)))
+                    || (view != IntPtr.Zero && (msg.hwnd == view || Win32Api.IsChild(view, msg.hwnd)));
+                if (clickedWeb && UrlBox.IsKeyboardFocused)
+                {
+                    SugPopup.IsOpen = false;
+                    Keyboard.ClearFocus();
+                }
+                return;
+            }
+
+            if (msg.message != wmKeyDown && msg.message != wmSysDown) return;
             if (CfgOverlay.Visibility == Visibility.Visible && CfgOverlay.IsCapturingKey) return;
 
             ModifierKeys mods = ModifierKeys.None;
@@ -330,12 +363,15 @@ namespace OrionCE.Views
             if ((Win32Api.GetKeyState(0x12) & 0x8000) != 0) mods |= ModifierKeys.Alt;
 
             Key k = KeyInterop.KeyFromVirtualKey((int)msg.wParam);
-            // Let WebKit traverse the DOM before WPF moves focus to the toolbar.
+            // LET WEBKIT TRAVERSE DOM INPUTS WITH TAB BEFORE WPF MOVES FOCUS TO TOOLBAR
             if (k == Key.Tab && (mods == ModifierKeys.None || mods == ModifierKeys.Shift))
             {
+                IntPtr host = BrowserSurf.HostHwnd;
                 IntPtr view = tabSvc.ActiveTab?.Host?.Hwnd ?? IntPtr.Zero;
                 IntPtr focus = Win32Api.GetFocus();
-                if (view != IntPtr.Zero && focus == msg.hwnd && (focus == view || Win32Api.IsChild(view, focus)))
+                bool inWeb = (host != IntPtr.Zero && (msg.hwnd == host || Win32Api.IsChild(host, msg.hwnd) || focus == host || Win32Api.IsChild(host, focus)))
+                    || (view != IntPtr.Zero && (msg.hwnd == view || Win32Api.IsChild(view, msg.hwnd) || focus == view || Win32Api.IsChild(view, focus)));
+                if (inWeb && !UrlBox.IsKeyboardFocused)
                 {
                     handled = true;
                     _ = Win32Api.TranslateMessage(ref msg);
@@ -483,6 +519,11 @@ namespace OrionCE.Views
             }
             if (k == Key.Escape)
             {
+                if (mods == ModifierKeys.Shift)
+                {
+                    OpenTaskManager();
+                    return true;
+                }
                 if (FindBar.Visibility == Visibility.Visible)
                 {
                     ToggleFindBar(false);
@@ -560,7 +601,8 @@ namespace OrionCE.Views
                     Win32Api.SWP_FRAMECHANGED | Win32Api.SWP_SHOWWINDOW);
 
                 WindowState = prevState;
-                ViewportCard.BorderThickness = new Thickness(1, 1, 0, 0);
+                ViewportCard.BorderThickness = new Thickness(0);
+                ViewportCard.Margin = new Thickness(0);
 
                 TopBar.Visibility = Visibility.Visible;
                 if (chatWasOpen) ChatDock.Visibility = Visibility.Visible;
@@ -582,12 +624,13 @@ namespace OrionCE.Views
 
             tabSvc.SyncPerfPrefs();
             bool isVert = themeSvc.Prefs.IsVert;
-            ViewportCard.Margin = new Thickness(isVert ? 0 : 1, 0, 1, 1);
+            ViewportCard.Margin = new Thickness(0);
+            ViewportCard.BorderThickness = new Thickness(0);
             VertRail.Visibility = isVert ? Visibility.Visible : Visibility.Collapsed;
             HorizStrip.Visibility = isVert ? Visibility.Collapsed : Visibility.Visible;
             ZenCaptionGroup.Visibility = isVert ? Visibility.Visible : Visibility.Collapsed;
 
-            double targetW = IsRailOpen ? 244 : 48;
+            double targetW = IsRailOpen ? 244 : 58;
             AnimateWidth(VertRail, targetW, 150);
             NewTabLbl.Visibility = IsRailOpen ? Visibility.Visible : Visibility.Collapsed;
 
@@ -730,20 +773,302 @@ namespace OrionCE.Views
             }
 
             bookItems.Clear();
-            foreach (var b in NativeApi.ReadBookmarks(tabSvc.ProfileId))
+            var folders = NativeApi.ReadBookmarkFolders(tabSvc.ProfileId);
+            var marks = NativeApi.ReadBookmarksWithFolders(tabSvc.ProfileId);
+
+            // FIND ALL CANDIDATE BOOKMARKS BAR ROOT FOLDERS (E.G. "Barra de favoritos" / "Bookmarks Bar")
+            // AND PICK THE ONE WITH THE MOST ITEMS SO EMPTY DEFAULT FOLDERS NEVER HIDE IMPORTED FOLDERS
+            long barRootId = 0;
+            int bestCount = -1;
+            foreach (var f in folders)
             {
-                if (!string.IsNullOrWhiteSpace(b.Url))
+                bool isBarName = f.Name.Equals("Barra de favoritos", StringComparison.OrdinalIgnoreCase)
+                    || f.Name.Equals("Bookmarks Bar", StringComparison.OrdinalIgnoreCase)
+                    || f.Name.Equals("Favorites bar", StringComparison.OrdinalIgnoreCase)
+                    || f.Name.Equals("Favorites", StringComparison.OrdinalIgnoreCase);
+                if (!isBarName) continue;
+                int cnt = 0;
+                foreach (var sf in folders) if (sf.ParentId == f.Id && sf.Id != f.Id) cnt++;
+                foreach (var bm in marks) if (bm.FolderId == f.Id) cnt++;
+                if (cnt > bestCount)
+                {
+                    bestCount = cnt;
+                    barRootId = f.Id;
+                }
+            }
+
+            // ADD TOP-LEVEL FOLDERS INSIDE BAR ROOT FIRST (LIKE EDGE)
+            var topFolders = new HashSet<long>();
+            foreach (var f in folders)
+            {
+                if (f.ParentId == barRootId && f.Id != barRootId && !string.IsNullOrWhiteSpace(f.Name))
+                {
+                    _ = topFolders.Add(f.Id);
+                    bookItems.Add(new BookBarItem(f.Name, string.Empty, IsFolder: true, FolderId: f.Id));
+                }
+            }
+            // ALSO SHOW ORPHAN ROOT FOLDERS WHEN BAR ROOT IS 0
+            if (barRootId == 0)
+            {
+                var knownIds = new HashSet<long>();
+                foreach (var f in folders) _ = knownIds.Add(f.Id);
+                foreach (var f in folders)
+                {
+                    if (!topFolders.Contains(f.Id) && !knownIds.Contains(f.ParentId) && !string.IsNullOrWhiteSpace(f.Name))
+                    {
+                        _ = topFolders.Add(f.Id);
+                        bookItems.Add(new BookBarItem(f.Name, string.Empty, IsFolder: true, FolderId: f.Id));
+                    }
+                }
+            }
+
+            // ADD DIRECT BOOKMARKS INSIDE BAR ROOT (OR UNASSIGNED BOOKMARKS)
+            foreach (var b in marks)
+            {
+                if (string.IsNullOrWhiteSpace(b.Url)) continue;
+                if (b.FolderId == barRootId || (barRootId != 0 && b.FolderId == 0))
                     bookItems.Add(new BookBarItem(string.IsNullOrWhiteSpace(b.Name) ? b.Url : b.Name, b.Url));
             }
+
             BookBar.Visibility = bookItems.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
             LayoutBooks();
         }
 
+        private ContextMenu BuildFolderMenu(long folderId, List<(long Id, string Name, long ParentId, bool IsInternal)> folders,
+            List<(long Id, string Name, string Url, long FolderId)> marks)
+        {
+            var menu = new ContextMenu
+            {
+                MaxHeight = 520,
+                Background = (Brush)FindResource("SurfaceContainerHigh"),
+                Foreground = (Brush)FindResource("OnSurface")
+            };
+            FillFolderItems(menu.Items, folderId, folders, marks, 0);
+            if (menu.Items.Count == 0)
+                menu.Items.Add(new MenuItem { Header = "(Carpeta vacía)", IsEnabled = false });
+            return menu;
+        }
+
+        private void FillFolderItems(ItemCollection target, long folderId,
+            List<(long Id, string Name, long ParentId, bool IsInternal)> folders,
+            List<(long Id, string Name, string Url, long FolderId)> marks, int depth)
+        {
+            if (depth > 6) return;
+            foreach (var sub in folders)
+            {
+                if (sub.ParentId != folderId || sub.Id == folderId) continue;
+                var subItem = new MenuItem
+                {
+                    Header = sub.Name,
+                    Icon = new System.Windows.Shapes.Path
+                    {
+                        Data = Geometry.Parse("M 1,3 H 6 L 7.5,5 H 15 V 13 H 1 Z"),
+                        Fill = (Brush)FindResource("Primary"),
+                        Stretch = Stretch.Uniform,
+                        Width = 14,
+                        Height = 12
+                    }
+                };
+                FillFolderItems(subItem.Items, sub.Id, folders, marks, depth + 1);
+                if (subItem.Items.Count == 0)
+                    subItem.Items.Add(new MenuItem { Header = "(Vacía)", IsEnabled = false });
+                target.Add(subItem);
+            }
+            foreach (var b in marks)
+            {
+                if (b.FolderId != folderId || string.IsNullOrWhiteSpace(b.Url)) continue;
+                var itemData = new BookBarItem(string.IsNullOrWhiteSpace(b.Name) ? b.Url : b.Name, b.Url);
+                var img = new Image { Width = 16, Height = 16 };
+                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+                if (Uri.TryCreate(b.Url, UriKind.Absolute, out Uri? bu) && bu.Scheme is "http" or "https")
+                {
+                    string origin = bu.GetLeftPart(UriPartial.Authority);
+                    if (bookIcons.TryGetValue(origin, out ImageSource? cached))
+                        img.Source = cached;
+                    else
+                        EnsureMenuIcon(origin, img);
+                }
+                var mi = new MenuItem
+                {
+                    DataContext = itemData,
+                    ToolTip = b.Url,
+                    Icon = img,
+                    Header = new TextBlock { Text = itemData.Name, MaxWidth = 320, TextTrimming = TextTrimming.CharacterEllipsis }
+                };
+                mi.Click += OnBookBarItemClick;
+                target.Add(mi);
+            }
+        }
+
+        private readonly Dictionary<string, List<Image>> menuIconWaiters = new(StringComparer.OrdinalIgnoreCase);
+
+        private void EnsureMenuIcon(string origin, Image targetImg)
+        {
+            if (isPriv) return;
+            lock (menuIconWaiters)
+            {
+                if (menuIconWaiters.TryGetValue(origin, out List<Image>? list))
+                {
+                    list.Add(targetImg);
+                    return;
+                }
+                menuIconWaiters[origin] = new List<Image> { targetImg };
+            }
+            string cachePath = GetFavCachePath(origin);
+            _ = System.Threading.Tasks.Task.Run(async () =>
+            {
+                System.Windows.Media.Imaging.BitmapFrame? best = null;
+                try
+                {
+                    byte[] bytes;
+                    if (System.IO.File.Exists(cachePath))
+                        bytes = await System.IO.File.ReadAllBytesAsync(cachePath);
+                    else
+                        bytes = await favHttp.GetByteArrayAsync($"{origin}/favicon.ico");
+                    if (bytes.Length == 0) return;
+                    using var ms = new System.IO.MemoryStream(bytes);
+                    var dec = System.Windows.Media.Imaging.BitmapDecoder.Create(
+                        ms,
+                        System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
+                        System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+                    if (dec.Frames.Count == 0) return;
+                    best = dec.Frames[0];
+                    foreach (var f in dec.Frames)
+                        if (f.PixelWidth > best.PixelWidth) best = f;
+                    best.Freeze();
+                    if (!System.IO.File.Exists(cachePath))
+                    {
+                        WriteFileAtomic(cachePath, fs =>
+                        {
+                            var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                            enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(best));
+                            enc.Save(fs);
+                        });
+                    }
+                }
+                catch { }
+                finally
+                {
+                    List<Image>? waiters;
+                    lock (menuIconWaiters)
+                    {
+                        menuIconWaiters.TryGetValue(origin, out waiters);
+                        _ = menuIconWaiters.Remove(origin);
+                    }
+                    if (best != null && waiters != null)
+                    {
+                        var frozen = best;
+                        _ = Dispatcher.InvokeAsync(() =>
+                        {
+                            bookIcons[origin] = frozen;
+                            foreach (Image img in waiters)
+                                img.Source = frozen;
+                        }, System.Windows.Threading.DispatcherPriority.Background);
+                    }
+                }
+            });
+        }
+
+        private static readonly System.Net.Http.HttpClient favHttp = CreateFavHttp();
+        private readonly HashSet<string> iconPending = new(StringComparer.OrdinalIgnoreCase);
+
+        private static System.Net.Http.HttpClient CreateFavHttp()
+        {
+            var hc = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(6) };
+            hc.DefaultRequestHeaders.UserAgent.ParseAdd(ThemeSvc.DefUa);
+            return hc;
+        }
+
+        private static void WriteFileAtomic(string destPath, Action<System.IO.Stream> writer)
+        {
+            string tmp = $"{destPath}.{Guid.NewGuid():N}.tmp";
+            try
+            {
+                using (var fs = System.IO.File.Create(tmp))
+                    writer(fs);
+                System.IO.File.Move(tmp, destPath, true);
+            }
+            catch
+            {
+                try { if (System.IO.File.Exists(tmp)) System.IO.File.Delete(tmp); } catch { }
+            }
+        }
+
+        private static string GetFavCachePath(string origin)
+        {
+            string dir = System.IO.Path.Combine(PortableEnv.DataDir, "Favicons");
+            _ = System.IO.Directory.CreateDirectory(dir);
+            byte[] hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(origin.ToLowerInvariant()));
+            return System.IO.Path.Combine(dir, Convert.ToHexString(hash)[..16] + ".png");
+        }
+
         private void OnBookIcon(string origin, ImageSource icon)
         {
-            if (isPriv || bookIcons.Count >= 256) return;
+            if (isPriv || bookIcons.Count >= 512) return;
             bookIcons[origin] = icon;
+            if (icon is System.Windows.Media.Imaging.BitmapSource bmp)
+            {
+                string path = GetFavCachePath(origin);
+                _ = System.Threading.Tasks.Task.Run(() =>
+                {
+                    WriteFileAtomic(path, fs =>
+                    {
+                        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+                        enc.Save(fs);
+                    });
+                });
+            }
             if (BookBar.IsVisible) LayoutBooks();
+        }
+
+        private void EnsureBookIcon(string origin)
+        {
+            if (isPriv || bookIcons.ContainsKey(origin) || !iconPending.Add(origin)) return;
+            string cachePath = GetFavCachePath(origin);
+            _ = System.Threading.Tasks.Task.Run(async () =>
+            {
+                try
+                {
+                    byte[] bytes;
+                    if (System.IO.File.Exists(cachePath))
+                    {
+                        bytes = await System.IO.File.ReadAllBytesAsync(cachePath);
+                    }
+                    else
+                    {
+                        bytes = await favHttp.GetByteArrayAsync($"{origin}/favicon.ico");
+                    }
+                    if (bytes.Length == 0) return;
+                    using var ms = new System.IO.MemoryStream(bytes);
+                    var dec = System.Windows.Media.Imaging.BitmapDecoder.Create(
+                        ms,
+                        System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
+                        System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+                    if (dec.Frames.Count == 0) return;
+                    System.Windows.Media.Imaging.BitmapFrame best = dec.Frames[0];
+                    foreach (var f in dec.Frames)
+                    {
+                        if (f.PixelWidth > best.PixelWidth) best = f;
+                    }
+                    best.Freeze();
+                    if (!System.IO.File.Exists(cachePath))
+                    {
+                        WriteFileAtomic(cachePath, fs =>
+                        {
+                            var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                            enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(best));
+                            enc.Save(fs);
+                        });
+                    }
+                    _ = Dispatcher.InvokeAsync(() =>
+                    {
+                        bookIcons[origin] = best;
+                        if (BookBar.IsVisible) LayoutBooks();
+                    }, System.Windows.Threading.DispatcherPriority.Background);
+                }
+                catch { }
+            });
         }
 
         private void OnBookSize(object sender, SizeChangedEventArgs e) => LayoutBooks();
@@ -762,8 +1087,12 @@ namespace OrionCE.Views
                 if (width + (visible.Count + 1 < bookItems.Count ? 30 : 0) > room) break;
                 room -= width;
                 ImageSource? icon = null;
-                if (Uri.TryCreate(book.Url, UriKind.Absolute, out var uri))
-                    bookIcons.TryGetValue(uri.GetLeftPart(UriPartial.Authority), out icon);
+                if (!book.IsFolder && Uri.TryCreate(book.Url, UriKind.Absolute, out var uri))
+                {
+                    string origin = uri.GetLeftPart(UriPartial.Authority);
+                    if (!bookIcons.TryGetValue(origin, out icon))
+                        EnsureBookIcon(origin);
+                }
                 visible.Add(book with { Width = width, Icon = icon });
             }
             visibleBooks = visible.Count;
@@ -776,13 +1105,37 @@ namespace OrionCE.Views
             var menu = new ContextMenu { PlacementTarget = BookMore,
                 Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, MaxHeight = 480,
                 Background = (Brush)FindResource("SurfaceContainerHigh"), Foreground = (Brush)FindResource("OnSurface") };
+            var folders = NativeApi.ReadBookmarkFolders(tabSvc.ProfileId);
+            var marks = NativeApi.ReadBookmarksWithFolders(tabSvc.ProfileId);
             for (int i = visibleBooks; i < bookItems.Count; i++)
             {
                 var book = bookItems[i];
-                var item = new MenuItem { DataContext = book, ToolTip = book.Url,
-                    Header = new TextBlock { Text = book.Name, MaxWidth = 320, TextTrimming = TextTrimming.CharacterEllipsis } };
-                item.Click += OnBookBarItemClick;
-                menu.Items.Add(item);
+                if (book.IsFolder)
+                {
+                    var sub = new MenuItem
+                    {
+                        Header = book.Name,
+                        Icon = new System.Windows.Shapes.Path
+                        {
+                            Data = Geometry.Parse("M 1,3 H 6 L 7.5,5 H 15 V 13 H 1 Z"),
+                            Fill = (Brush)FindResource("Primary"),
+                            Stretch = Stretch.Uniform,
+                            Width = 14,
+                            Height = 12
+                        }
+                    };
+                    FillFolderItems(sub.Items, book.FolderId, folders, marks, 0);
+                    if (sub.Items.Count == 0)
+                        sub.Items.Add(new MenuItem { Header = "(Vacía)", IsEnabled = false });
+                    menu.Items.Add(sub);
+                }
+                else
+                {
+                    var item = new MenuItem { DataContext = book, ToolTip = book.Url,
+                        Header = new TextBlock { Text = book.Name, MaxWidth = 320, TextTrimming = TextTrimming.CharacterEllipsis } };
+                    item.Click += OnBookBarItemClick;
+                    menu.Items.Add(item);
+                }
             }
             menu.IsOpen = true;
         }
@@ -1050,16 +1403,39 @@ namespace OrionCE.Views
 
         private void OnTabDrop(object sender, DragEventArgs e)
         {
-            if (movingTab != null && sender is FrameworkElement { DataContext: OrionCE.Models.TabItem target }
+            if (movingTab != null && sender is FrameworkElement el && el.DataContext is OrionCE.Models.TabItem target
                 && target.IsPinned == movingTab.IsPinned && target != movingTab)
             {
+                Point p = e.GetPosition(el);
+                bool isVert = themeSvc.Prefs.IsVert;
+                double pos = isVert ? p.Y : p.X;
+                double size = Math.Max(1.0, isVert ? el.ActualHeight : el.ActualWidth);
+                bool inCenter = pos > size * 0.25 && pos < size * 0.75;
+
+                // EDGE-STYLE DRAG-ONTO-CENTER TO GROUP TABS AUTOMATICALLY
+                if (inCenter && themeSvc.Prefs.TabGroupsOn)
+                {
+                    if (string.IsNullOrEmpty(target.GroupName))
+                    {
+                        string gName = "Grupo";
+                        string gCol = grpCols[Math.Abs(target.Title.GetHashCode()) % grpCols.Length];
+                        target.GroupName = gName;
+                        target.GroupColor = gCol;
+                    }
+                    movingTab.GroupName = target.GroupName;
+                    movingTab.GroupColor = target.GroupColor;
+                    movingTab.IsGroupHide = false;
+                }
+
                 int from = tabSvc.Tabs.IndexOf(movingTab);
                 int to = tabSvc.Tabs.IndexOf(target);
                 if (from >= 0 && to >= 0)
                 {
-                    Point p = e.GetPosition((IInputElement)sender);
-                    if (from < to && p.X < ((FrameworkElement)sender).ActualWidth / 2) to--;
-                    else if (from > to && p.X > ((FrameworkElement)sender).ActualWidth / 2) to++;
+                    if (!inCenter)
+                    {
+                        if (from < to && pos < size / 2) to--;
+                        else if (from > to && pos > size / 2) to++;
+                    }
                     to = Math.Clamp(to, 0, tabSvc.Tabs.Count - 1);
                     if (from != to) tabSvc.Tabs.Move(from, to);
                 }
@@ -1101,6 +1477,16 @@ namespace OrionCE.Views
         private void OnBookBarItemClick(object sender, RoutedEventArgs e)
         {
             if (sender is not FrameworkElement el || el.DataContext is not BookBarItem item) return;
+            if (item.IsFolder)
+            {
+                var folders = NativeApi.ReadBookmarkFolders(tabSvc.ProfileId);
+                var marks = NativeApi.ReadBookmarksWithFolders(tabSvc.ProfileId);
+                var menu = BuildFolderMenu(item.FolderId, folders, marks);
+                menu.PlacementTarget = el;
+                menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+                menu.IsOpen = true;
+                return;
+            }
             if (themeSvc.Prefs.OpenBookNew)
                 _ = tabSvc.NewTab(item.Url, true);
             else
@@ -1319,6 +1705,15 @@ namespace OrionCE.Views
             };
             _ = cm.Items.Add(othMi);
 
+            var allMi = new MenuItem { Header = "Cerrar todas las pestañas" };
+            allMi.Click += (_, _) =>
+            {
+                var copy = new List<OrionCE.Models.TabItem>(tabSvc.Tabs);
+                foreach (OrionCE.Models.TabItem t in copy)
+                    tabSvc.CloseTab(t);
+            };
+            _ = cm.Items.Add(allMi);
+
             var clsMi = new MenuItem { Header = "Cerrar pestaña" };
             clsMi.Click += (_, _) => tabSvc.CloseTab(tab);
             _ = cm.Items.Add(clsMi);
@@ -1333,6 +1728,9 @@ namespace OrionCE.Views
             _ = Dispatcher.InvokeAsync(() =>
             {
                 string host = Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) ? uri.Host : url;
+                string credKey = $"{host}|{user}";
+                if (dismissedCreds.Contains(credKey))
+                    return;
                 List<(long Id, string Url, string User, string Pass)> pwds = NativeApi.ReadPasswords(tabSvc.ProfileId, host);
                 foreach (var p in pwds)
                 {
@@ -1348,6 +1746,8 @@ namespace OrionCE.Views
                     "Ahora no");
                 if (ok)
                     _ = NativeApi.SavePassword(tabSvc.ProfileId, url, user, pass);
+                else
+                    _ = dismissedCreds.Add(credKey);
             });
         }
 
@@ -1403,6 +1803,12 @@ namespace OrionCE.Views
             if (string.IsNullOrEmpty(url) || appRef.DownSvc == null) return;
             PopIdmBox.Text = string.Empty;
             _ = appRef.DownSvc.StartAcceleratedAsync(url, themeSvc.Prefs.IdmThreads);
+        }
+
+        private void OnPopCancelDlClick(object sender, RoutedEventArgs e)
+        {
+            if (appRef.DownSvc != null && sender is FrameworkElement el && el.DataContext is OrionCE.Models.DownItem item)
+                appRef.DownSvc.CancelOrPause(item, false);
         }
 
         private void OnPopOpenFileClick(object sender, RoutedEventArgs e)
@@ -1519,6 +1925,28 @@ namespace OrionCE.Views
         {
             MainMenuPopup.IsOpen = false;
             tabSvc.ActiveTab?.Host?.OpenDevTools();
+        }
+
+        private TaskMgrWin? taskMgrWin;
+
+        private void OpenTaskManager()
+        {
+            if (taskMgrWin != null)
+            {
+                if (taskMgrWin.WindowState == WindowState.Minimized)
+                    taskMgrWin.WindowState = WindowState.Normal;
+                taskMgrWin.Activate();
+                return;
+            }
+            taskMgrWin = new TaskMgrWin(tabSvc) { Owner = this };
+            taskMgrWin.Closed += (_, _) => taskMgrWin = null;
+            taskMgrWin.Show();
+        }
+
+        private void OnMenuTaskMgrClick(object sender, RoutedEventArgs e)
+        {
+            MainMenuPopup.IsOpen = false;
+            OpenTaskManager();
         }
 
         private void OnMenuCfgClick(object sender, RoutedEventArgs e)

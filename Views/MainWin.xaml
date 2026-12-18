@@ -12,6 +12,8 @@
         Style="{StaticResource M3WindowStyle}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
         Closing="OnWinClosing"
         PreviewKeyDown="OnWinPreviewKeyDown">
 
@@ -38,6 +40,7 @@
 
             <Button x:Name="TabGrpBtn"
                     Grid.Column="0"
+                    WindowChrome.IsHitTestVisibleInChrome="True"
                     Style="{StaticResource IconButton}"
                     Width="32"
                     Height="32"
@@ -47,7 +50,7 @@
                 <TextBlock Text="{StaticResource IcoTabs}" FontFamily="{StaticResource IconFont}" FontSize="17" />
             </Button>
 
-            <Grid Grid.Column="1" HorizontalAlignment="Left" Margin="2,2,12,0">
+            <Grid Grid.Column="1" HorizontalAlignment="Left" Margin="2,2,12,0" WindowChrome.IsHitTestVisibleInChrome="True">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -288,7 +291,7 @@
                 </Button>
             </Grid>
 
-            <StackPanel Grid.Column="2" Orientation="Horizontal">
+            <StackPanel Grid.Column="2" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
                 <Button Style="{StaticResource CaptionButton}" Height="40" Click="OnMinClick" ToolTip="Minimizar">
                     <Path Data="M 0,4 H 10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" />
                 </Button>
@@ -314,7 +317,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- LEFT NAVIGATION CONTROLS -->
-            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,4,0">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,4,0" WindowChrome.IsHitTestVisibleInChrome="True">
                 <Button Style="{StaticResource IconButton}" ToolTip="Expandir / contraer barra lateral" Click="OnToggleSideClick" Margin="0,0,2,0">
                     <TextBlock Text="{StaticResource IcoSide}" FontFamily="{StaticResource IconFont}" FontSize="20" />
                 </Button>
@@ -330,7 +333,7 @@
             </StackPanel>
 
             <!-- CENTERED WIDE EDGE/M3 OMNIBAR -->
-            <Grid Grid.Column="1" Margin="12,0" VerticalAlignment="Center" MaxWidth="920">
+            <Grid Grid.Column="1" Margin="12,0" VerticalAlignment="Center" MaxWidth="920" WindowChrome.IsHitTestVisibleInChrome="True">
                 <TextBox x:Name="UrlBox"
                          Style="{StaticResource OmniBoxStyle}"
                          Tag="Buscar o escribir dirección web (Ctrl+L)"
@@ -430,7 +433,7 @@
             </Grid>
 
             <!-- RIGHT EDGE TOOLS (PINNED EXTS + DOWNLOADS + EXTS + CHAT + ... MENU + CAPTION) -->
-            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
                 <Border x:Name="IncogBadge"
                         Visibility="Collapsed"
                         Background="{DynamicResource SecondaryContainer}"
@@ -549,15 +552,35 @@
                                     Foreground="{DynamicResource OnSurface}">
                                 <StackPanel Orientation="Horizontal">
                                     <Grid Width="16" Height="16" Margin="0,0,6,0">
+                                        <Path Data="M 1,3 H 6 L 7.5,5 H 15 V 13 H 1 Z"
+                                              Fill="{DynamicResource Primary}"
+                                              Stretch="Uniform"
+                                              Width="14" Height="12"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Path.Style>
+                                                <Style TargetType="Path">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Path.Style>
+                                        </Path>
                                         <TextBlock FontFamily="{StaticResource IconFont}" Text="{StaticResource IcoWeb}"
                                                    Foreground="{DynamicResource OnSurfaceVariant}" FontSize="15">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding IsFolder}" Value="False"/>
+                                                                <Condition Binding="{Binding Icon}" Value="{x:Null}"/>
+                                                            </MultiDataTrigger.Conditions>
                                                             <Setter Property="Visibility" Value="Visible"/>
-                                                        </DataTrigger>
+                                                        </MultiDataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </TextBlock.Style>
@@ -582,23 +605,23 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!-- M3/EDGE COLLAPSIBLE VERTICAL TAB RAIL -->
+            <!-- M3/EDGE COLLAPSIBLE VERTICAL TAB RAIL (CLICK TO EXPAND, NO HOVER FLICKER) -->
             <Grid x:Name="VertRail"
                   Grid.Column="0"
-                  Width="48" UseLayoutRounding="True" SnapsToDevicePixels="True"
+                  Width="58" UseLayoutRounding="True" SnapsToDevicePixels="True"
                   ClipToBounds="True"
                   Background="{DynamicResource Surface}"
                   Margin="0">
-                <ScrollViewer VerticalScrollBarVisibility="Hidden" Margin="6,5,6,0">
+                <ScrollViewer VerticalScrollBarVisibility="Hidden" Margin="6,6,6,0">
                     <StackPanel>
                         <ItemsControl x:Name="VertTabList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border x:Name="TabCard"
-                                            CornerRadius="6"
-                                            Padding="6,3"
-                                            Margin="0,0,0,3"
-                                            Height="34"
+                                            CornerRadius="8"
+                                            Padding="6,4"
+                                            Margin="0,0,0,4"
+                                            Height="42"
                                             Cursor="Hand"
                                             Opacity="{Binding TabOpacity}"
                                             ToolTipService.IsEnabled="{Binding ShowPrev}"
@@ -678,6 +701,8 @@
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Background" Value="Transparent" />
+                                                <Setter Property="BorderBrush" Value="Transparent" />
+                                                <Setter Property="BorderThickness" Value="2" />
                                                 <Setter Property="Visibility" Value="Visible" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsGroupHide}" Value="True">
@@ -687,6 +712,10 @@
                                                         <Setter Property="Background" Value="{DynamicResource StateHover}" />
                                                     </Trigger>
                                                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource SecondaryContainer}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsDropHint}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
                                                         <Setter Property="Background" Value="{DynamicResource SecondaryContainer}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
@@ -833,14 +862,14 @@
                                                 </Button.Style>
                                             </Button>
 
-                                            <!-- CORNER CLOSE BUTTON ON HOVER WHEN COLLAPSED -->
+                                            <!-- COMPACT CORNER CLOSE BUTTON WHEN COLLAPSED (HIDDEN WHEN EXPANDED) -->
                                             <Button Grid.Column="0"
                                                     Grid.ColumnSpan="3"
                                                     Width="16"
                                                     Height="16"
                                                     HorizontalAlignment="Right"
                                                     VerticalAlignment="Top"
-                                                    Margin="0,-2,-3,0"
+                                                    Margin="0,-3,-4,0"
                                                     ToolTip="Cerrar pestaña"
                                                     Click="OnCloseTabClick">
                                                 <Button.Template>
@@ -911,10 +940,9 @@
             <!-- FLUSH EDGE-TO-EDGE VIEWPORT -->
             <Border x:Name="ViewportCard"
                     Grid.Column="1"
-                    Margin="0,0,1,1"
-                    Background="{DynamicResource SurfaceContainerLow}"
-                    BorderBrush="{DynamicResource OutlineVariant}"
-                    BorderThickness="1,1,0,0"
+                    Margin="0"
+                    Background="{DynamicResource Surface}"
+                    BorderThickness="0"
                     CornerRadius="4,0,0,0">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -1240,7 +1268,7 @@
                                             </StackPanel>
                                                 </Grid>
                                             </Button>
-                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
                                                 <Button Style="{StaticResource OutlinedButton}"
                                                         Height="28"
                                                         Padding="10,0"
@@ -1292,13 +1320,15 @@
         <Popup x:Name="DownPopup"
                PlacementTarget="{Binding ElementName=DownBtn}"
                Placement="Bottom"
+               HorizontalOffset="-290"
                StaysOpen="False"
                AllowsTransparency="True" Opened="OnMenuOpened">
             <Border Background="{DynamicResource SurfaceContainer}"
                     BorderBrush="{DynamicResource OutlineVariant}"
                     BorderThickness="1"
-                    Width="376"
-                    MaxHeight="440"
+                    CornerRadius="10"
+                    Width="360"
+                    MaxHeight="460"
                     Padding="14">
                 <StackPanel>
                     <Grid Margin="0,0,0,10">
@@ -1325,9 +1355,14 @@
 
                     <Button Style="{StaticResource TonalButton}"
                             Height="32"
-                            Margin="0,0,0,10"
+                            Margin="0,0,0,6"
                             Content="Descargar página/archivo actual con IDM"
                             Click="OnPopIdmActiveClick" />
+                    <TextBlock x:Name="PopDownDirTxt"
+                               FontSize="10.5"
+                               Foreground="{DynamicResource OnSurfaceVariant}"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="0,0,0,8" />
 
                     <ScrollViewer MaxHeight="290" VerticalScrollBarVisibility="Auto">
                         <ItemsControl x:Name="DownList">
@@ -1354,12 +1389,26 @@
                                                     </Style>
                                                 </ProgressBar.Style>
                                             </ProgressBar>
-                                            <Button Style="{StaticResource TextButton}"
-                                                    Height="26"
-                                                    Padding="6,0"
-                                                    HorizontalAlignment="Left"
-                                                    Content="Abrir archivo"
-                                                    Click="OnPopOpenFileClick" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Height="26" Padding="8,0" Margin="0,0,8,0" Content="Cancelar" Click="OnPopCancelDlClick">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource OutlinedButton}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Style="{StaticResource TextButton}"
+                                                        Height="26"
+                                                        Padding="6,0"
+                                                        HorizontalAlignment="Left"
+                                                        Content="Abrir archivo"
+                                                        Click="OnPopOpenFileClick" />
+                                            </StackPanel>
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
@@ -1445,6 +1494,16 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="Herramientas de desarrollador" Foreground="{DynamicResource OnSurface}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="1" Text="F12" FontSize="11.5" Foreground="{DynamicResource OnSurfaceVariant}" VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                    <Button Style="{StaticResource TextButton}" HorizontalContentAlignment="Stretch" Height="36" Padding="10,0" Click="OnMenuTaskMgrClick">
+                        <Grid Width="232">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Administrador de tareas" Foreground="{DynamicResource OnSurface}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Shift+Esc" FontSize="11.5" Foreground="{DynamicResource OnSurfaceVariant}" VerticalAlignment="Center" />
                         </Grid>
                     </Button>
                     <Border Height="1" Background="{DynamicResource OutlineVariant}" Margin="6,6" />

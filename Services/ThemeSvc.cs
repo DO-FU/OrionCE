@@ -46,7 +46,7 @@ namespace OrionCE.Services
         public bool AutoClearDl { get; set; } = false;
         public string Lang { get; set; } = "es";
         public bool ConfirmQuit { get; set; } = false;
-        public int SleepMins { get; set; } = 15;
+        public int SleepMins { get; set; } = 5;
         public bool BgPlayOn { get; set; } = true;
         public bool OpenNextToCur { get; set; } = true;
         public bool CloseWinLast { get; set; } = false;
@@ -64,6 +64,7 @@ namespace OrionCE.Services
         public bool BlockPopups { get; set; } = true;
         public bool Block3pCook { get; set; } = false;
         public bool ClearOnExit { get; set; } = false;
+        public bool ForceDarkWeb { get; set; } = false;
         public bool ShowTabPrev { get; set; } = true;
         public bool ShowTabMem { get; set; } = true;
         public bool TabGroupsOn { get; set; } = true;
@@ -92,7 +93,7 @@ namespace OrionCE.Services
 
     public sealed class ThemeSvc
     {
-        public const string DefUa = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36";
+        public const string DefUa = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 
         // EIGHT OPAQUE EDGE/M3 TONAL COLOR PALETTES
         public static IReadOnlyList<ColorSwatch> Swatches { get; } = new[]
@@ -243,10 +244,10 @@ namespace OrionCE.Services
                 SetBrush(app, "SurfaceContainerLow", sw.DarkChromeHex);
                 SetBrush(app, "SurfaceContainer", sw.DarkCardHex);
                 SetBrush(app, "SurfaceContainerHigh", sw.DarkContHex);
-                SetBrush(app, "OnSurface", "#E6E9F0");
-                SetBrush(app, "OnSurfaceVariant", "#9CA3B2");
-                SetBrush(app, "Outline", "#4A5162");
-                SetBrush(app, "OutlineVariant", "#2D323E");
+                SetBrush(app, "OnSurface", "#F0F2F7");
+                SetBrush(app, "OnSurfaceVariant", "#B8C0D0");
+                SetBrush(app, "Outline", "#5B6378");
+                SetBrush(app, "OutlineVariant", "#363C4A");
             }
             else
             {
@@ -417,7 +418,7 @@ namespace OrionCE.Services
 
         public void NotifyChanged() => Changed?.Invoke();
 
-        public string EffectiveUa() => string.IsNullOrWhiteSpace(Prefs.CustomUa) ? DefUa : Prefs.CustomUa.Trim();
+        public string EffectiveUa() => string.IsNullOrWhiteSpace(Prefs.CustomUa) ? string.Empty : Prefs.CustomUa.Trim();
 
         public string GetKey(string id)
         {

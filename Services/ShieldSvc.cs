@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -15,8 +17,81 @@ namespace OrionCE.Services
     {
         private readonly HttpClient http;
         private readonly string rulesPath;
+        private readonly string rustListPath;
         private readonly HashSet<string> popHosts = new(StringComparer.OrdinalIgnoreCase);
-        private const int MaxRules = 15000;
+        private const int MaxRules = 40000;
+        private static bool rustInitTried;
+        private static bool rustLoaded;
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int AdblockLoadFn([MarshalAs(UnmanagedType.LPUTF8Str)] string path);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate void AdblockClearFn();
+        private static AdblockLoadFn? rustLoadFn;
+        private static AdblockClearFn? rustClearFn;
+
+        private static bool EnsureRustAdblock()
+        {
+            if (rustInitTried) return rustLoaded;
+            rustInitTried = true;
+            try
+            {
+                string dllPath = Path.Combine(AppContext.BaseDirectory, "engines", "webkit", "nebula_adblock.dll");
+                if (!File.Exists(dllPath)) return false;
+                if (!NativeLibrary.TryLoad(dllPath, out IntPtr lib)) return false;
+                if (NativeLibrary.TryGetExport(lib, "nebula_adblock_load_file", out IntPtr pLoad))
+                    rustLoadFn = Marshal.GetDelegateForFunctionPointer<AdblockLoadFn>(pLoad);
+                if (NativeLibrary.TryGetExport(lib, "nebula_adblock_clear", out IntPtr pClear))
+                    rustClearFn = Marshal.GetDelegateForFunctionPointer<AdblockClearFn>(pClear);
+                rustLoaded = rustLoadFn != null;
+                return rustLoaded;
+            }
+            catch (Exception ex)
+            {
+                Program.Log($"SHIELD RUST INIT ERR: {ex.Message}");
+                return false;
+            }
+        }
+
+        private void EnsureRustSeedList()
+        {
+            if (File.Exists(rustListPath)) return;
+            var sb = new StringBuilder();
+            foreach (string h in CoreAdHosts)
+                sb.Append("||").Append(h).Append("^\n");
+            sb.Append("/afu.php\n");
+            sb.Append("zoneid=\n");
+            sb.Append("clickid=\n");
+            sb.Append("||youtube.com/api/stats/ads^\n");
+            sb.Append("||youtube.com/pagead/^\n");
+            sb.Append("||youtube.com/ptracking^\n");
+            sb.Append("||youtube.com/get_midroll_^\n");
+            File.WriteAllText(rustListPath, sb.ToString(), new UTF8Encoding(false));
+        }
+
+        private void SyncRustAdblock(bool enabled)
+        {
+            try
+            {
+                EnsureRustSeedList();
+                Environment.SetEnvironmentVariable("NEBULA_ADBLOCK_RULES", enabled ? rustListPath : string.Empty);
+                if (!EnsureRustAdblock()) return;
+                if (enabled)
+                {
+                    int rc = rustLoadFn!(rustListPath);
+                    Program.Log($"SHIELD RUST LOAD: RC={rc} PATH={rustListPath}");
+                }
+                else
+                {
+                    rustClearFn?.Invoke();
+                    Program.Log("SHIELD RUST CLEAR");
+                }
+            }
+            catch (Exception ex)
+            {
+                Program.Log($"SHIELD RUST SYNC ERR: {ex.Message}");
+            }
+        }
 
         private static readonly string[] ListUrls =
         {
@@ -67,6 +142,7 @@ namespace OrionCE.Services
             string dir = Path.Combine(PortableEnv.DataDir, "ContentRules");
             _ = Directory.CreateDirectory(dir);
             rulesPath = Path.Combine(dir, "shield_lists.json");
+            rustListPath = Path.Combine(dir, "shield_easylist.txt");
             SeedCoreHosts();
         }
 
@@ -82,6 +158,7 @@ namespace OrionCE.Services
             string json = LoadOrBuildJson(out int cnt);
             RuleCount = cnt;
             NativeApi.ApplyContentRules("orionce-shield", enabled ? json : string.Empty, enabled ? 1 : 0);
+            SyncRustAdblock(enabled);
             LastStatus = enabled
                 ? $"Activo: {cnt} reglas bloqueando anuncios y rastreadores"
                 : "Desactivado por el usuario";
@@ -121,6 +198,9 @@ namespace OrionCE.Services
                 foreach (string h in CoreAdHosts) _ = seen.Add("net:" + h);
 
                 var newHosts = new HashSet<string>(CoreAdHosts, StringComparer.OrdinalIgnoreCase);
+                var rustSb = new StringBuilder(65536);
+                foreach (string h in CoreAdHosts)
+                    rustSb.Append("||").Append(h).Append("^\n");
                 int fetched = 0;
                 int baseCount = rules.Count;
                 int perList = Math.Max(1000, (MaxRules - baseCount) / ListUrls.Length);
@@ -134,6 +214,7 @@ namespace OrionCE.Services
                     {
                         string raw = await http.GetStringAsync(listUrl);
                         fetched++;
+                        rustSb.Append('\n').Append(raw).Append('\n');
                         ParseFilterList(raw, rules, seen, newHosts, listCap);
                     }
                     catch (Exception ex)
@@ -144,6 +225,7 @@ namespace OrionCE.Services
 
                 string json = JsonSerializer.Serialize(rules);
                 await File.WriteAllTextAsync(rulesPath, json);
+                await File.WriteAllTextAsync(rustListPath, rustSb.ToString(), new UTF8Encoding(false));
 
                 await disp.InvokeAsync(() =>
                 {
@@ -151,6 +233,7 @@ namespace OrionCE.Services
                     foreach (string h in newHosts) _ = popHosts.Add(h);
                     RuleCount = rules.Count;
                     NativeApi.ApplyContentRules("orionce-shield", enabled ? json : string.Empty, enabled ? 1 : 0);
+                    SyncRustAdblock(enabled);
                     LastStatus = $"Listas actualizadas ({fetched}/{ListUrls.Length}): {rules.Count} reglas activas";
                 });
 

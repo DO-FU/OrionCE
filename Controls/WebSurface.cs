@@ -155,9 +155,10 @@ namespace OrionCE.Controls
             visHwnd = viewHwnd;
             SyncBounds(true);
             _ = Win32Api.ShowWindow(viewHwnd, Win32Api.SW_SHOW);
-            _ = Win32Api.SetWindowPos(viewHwnd, Win32Api.HWND_TOP, 0, 0, Math.Max(1, lastW), Math.Max(1, lastH), Win32Api.SWP_NOACTIVATE);
+            _ = Win32Api.SetWindowPos(viewHwnd, Win32Api.HWND_TOP, 0, 0, Math.Max(1, lastW), Math.Max(1, lastH), Win32Api.SWP_NOACTIVATE | Win32Api.SWP_FRAMECHANGED);
             NativeApi.ResizeOrionWindow(viewHwnd, Math.Max(1, lastW), Math.Max(1, lastH));
-            ScheduleRepaint(viewHwnd);
+            NativeApi.RepaintEngineView(viewHwnd);
+            ForceRepaintBurst(viewHwnd);
         }
 
         public void HideAll()

@@ -1,0 +1,110 @@
+<Window x:Class="OrionCE.Views.TaskMgrWin"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Administrador de tareas de OrionCE"
+        Width="780"
+        Height="520"
+        MinWidth="600"
+        MinHeight="380"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource Surface}"
+        Foreground="{DynamicResource OnSurface}"
+        FontFamily="{DynamicResource UiFont}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- HEADER TABS + SEARCH (EDGE-STYLE) -->
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceContainerLow}" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="0,0,0,1" Padding="14,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton x:Name="TabTabsBtn" Content="Pestañas y web" IsChecked="True" Margin="0,0,8,0"
+                                 Padding="12,6" Foreground="{DynamicResource OnSurface}"
+                                 Checked="OnFilterChanged" Cursor="Hand" />
+                    <RadioButton x:Name="TabBrowserBtn" Content="Navegador" Margin="0,0,8,0"
+                                 Padding="12,6" Foreground="{DynamicResource OnSurface}"
+                                 Checked="OnFilterChanged" Cursor="Hand" />
+                    <RadioButton x:Name="TabAllBtn" Content="Todas las tareas"
+                                 Padding="12,6" Foreground="{DynamicResource OnSurface}"
+                                 Checked="OnFilterChanged" Cursor="Hand" />
+                </StackPanel>
+                <TextBox x:Name="SearchBox" Grid.Column="1" Width="190" Height="30" Padding="8,4"
+                         VerticalContentAlignment="Center"
+                         Background="{DynamicResource SurfaceContainer}"
+                         Foreground="{DynamicResource OnSurface}"
+                         BorderBrush="{DynamicResource OutlineVariant}"
+                         BorderThickness="1"
+                         ToolTip="Filtrar por nombre o PID"
+                         TextChanged="OnSearchChanged" />
+            </Grid>
+        </Border>
+
+        <!-- PROCESS TABLE -->
+        <ListView x:Name="TaskList"
+                  Grid.Row="1"
+                  Background="{DynamicResource Surface}"
+                  Foreground="{DynamicResource OnSurface}"
+                  BorderThickness="0"
+                  SelectionMode="Single"
+                  GridViewColumnHeader.Click="OnColumnHeaderClick"
+                  SelectionChanged="OnSelectionChanged">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Tarea" Width="340" DisplayMemberBinding="{Binding TaskName}" />
+                    <GridViewColumn Header="Memoria (MB)" Width="115">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding MemLabel}" HorizontalAlignment="Right" Foreground="{DynamicResource OnSurface}" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="CPU" Width="75">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding CpuLabel}" HorizontalAlignment="Right" Foreground="{DynamicResource OnSurface}" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Handles" Width="80">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Handles}" HorizontalAlignment="Right" Foreground="{DynamicResource OnSurfaceVariant}" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="PID" Width="80">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Pid}" HorizontalAlignment="Right" Foreground="{DynamicResource OnSurfaceVariant}" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+        <!-- FOOTER SUMMARY + ACTIONS -->
+        <Border Grid.Row="2" Background="{DynamicResource SurfaceContainerLow}" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="0,1,0,0" Padding="14,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="SummaryTxt" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource OnSurfaceVariant}" Text="Midiendo procesos..." />
+                <Button x:Name="TrimBtn" Grid.Column="1" Content="Liberar memoria" Height="32" Padding="14,0" Margin="0,0,8,0"
+                        Style="{StaticResource TextButton}" Foreground="{DynamicResource OnSurface}" Click="OnTrimClick" />
+                <Button x:Name="EndBtn" Grid.Column="2" Content="Finalizar tarea" Height="32" Padding="16,0" IsEnabled="False"
+                        Background="{DynamicResource Primary}" Foreground="{DynamicResource OnPrimary}" BorderThickness="0"
+                        Cursor="Hand" Click="OnEndTaskClick" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

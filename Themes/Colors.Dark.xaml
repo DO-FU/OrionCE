@@ -9,10 +9,10 @@
     <Color x:Key="SurfaceContainerLowColor">#171A21</Color>
     <Color x:Key="SurfaceContainerColor">#1E222B</Color>
     <Color x:Key="SurfaceContainerHighColor">#282D38</Color>
-    <Color x:Key="OnSurfaceColor">#E6E9F0</Color>
-    <Color x:Key="OnSurfaceVariantColor">#9CA3B2</Color>
-    <Color x:Key="OutlineColor">#4A5162</Color>
-    <Color x:Key="OutlineVariantColor">#2D323E</Color>
+    <Color x:Key="OnSurfaceColor">#F0F2F7</Color>
+    <Color x:Key="OnSurfaceVariantColor">#B8C0D0</Color>
+    <Color x:Key="OutlineColor">#5B6378</Color>
+    <Color x:Key="OutlineVariantColor">#363C4A</Color>
     <Color x:Key="ErrorColor">#F28B82</Color>
     <Color x:Key="OnErrorColor">#3B0B0A</Color>
     <Color x:Key="SuccessColor">#81C995</Color>

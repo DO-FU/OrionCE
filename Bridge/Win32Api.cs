@@ -5,6 +5,12 @@ namespace OrionCE.Bridge
 {
     public static class Win32Api
     {
+        public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+        public const int DWMWCP_ROUND = 2;
+
+        [DllImport("dwmapi.dll")]
+        public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
         [DllImport("user32.dll")]
         public static extern IntPtr GetFocus();
 

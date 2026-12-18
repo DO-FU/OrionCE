@@ -304,6 +304,7 @@ static CachedWebKitProfile& getOrCreateProfile(const std::filesystem::path& prof
             enable();
     }
     profile.context = adoptWK(WKContextCreateWithConfiguration(contextConf.get()));
+    WKContextSetCacheModel(profile.context.get(), kWKCacheModelDocumentBrowser);
 
     profile.preferences = adoptWK(WKPreferencesCreate());
     // Preserve the port's compositing and decoder defaults. In particular, the

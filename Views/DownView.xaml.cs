@@ -87,6 +87,12 @@ namespace OrionCE.Views
             _ = downSvc.StartAcceleratedAsync(url, themeSvc.Prefs.IdmThreads);
         }
 
+        private void OnCancelClick(object sender, RoutedEventArgs e)
+        {
+            if (downSvc != null && sender is FrameworkElement el && el.DataContext is DownItem item)
+                downSvc.CancelOrPause(item, false);
+        }
+
         private void OnOpenFileClick(object sender, RoutedEventArgs e)
         {
             if (sender is FrameworkElement el && el.DataContext is DownItem item)

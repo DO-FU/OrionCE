@@ -97,6 +97,18 @@
                                         </ProgressBar>
 
                                         <StackPanel Orientation="Horizontal">
+                                            <Button Height="30" Padding="12,0" Margin="0,0,8,0" Content="Cancelar" Click="OnCancelClick">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource OutlinedButton}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
                                             <Button Style="{StaticResource TonalButton}" Height="30" Padding="12,0" Margin="0,0,8,0" Content="Abrir archivo" Click="OnOpenFileClick" />
                                             <Button Style="{StaticResource OutlinedButton}" Height="30" Padding="12,0" Margin="0,0,8,0" Content="Abrir carpeta contenedora" Click="OnOpenFolderItemClick" />
                                             <Button Style="{StaticResource OutlinedButton}" Height="30" Padding="12,0" Margin="0,0,8,0" Content="Eliminar archivo" Click="OnDeleteFileClick" />

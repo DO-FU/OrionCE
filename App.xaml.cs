@@ -233,23 +233,33 @@ namespace OrionCE
             IntPtr origHwnd,
             string targetUrl)
         {
-            if (ThemeSvc.Prefs.ShieldOn && ThemeSvc.Prefs.BlockPopups)
+            bool isAuthPop = IsTrustedAuthPopup(targetUrl);
+
+            if (ThemeSvc.Prefs.ShieldOn && ThemeSvc.Prefs.BlockPopups && !isAuthPop)
             {
                 bool badUrl = ShieldSvc.ShouldBlockPopup(targetUrl);
                 bool unsolic = userGest == 0;
                 bool blankPop = wantsPop != 0 && (string.IsNullOrWhiteSpace(targetUrl) || targetUrl.StartsWith("about:blank", StringComparison.OrdinalIgnoreCase));
                 if (badUrl || unsolic || blankPop)
                 {
-                    Program.Log("SHIELD BLOCKED POPUP");
+                    Program.Log($"SHIELD BLOCKED POPUP (bad={badUrl} unsol={unsolic} blank={blankPop})");
                     return new NativeApi.PopupCreateResult { ParentHwnd = IntPtr.Zero };
                 }
             }
 
-            // ROUTE STANDARD TARGET=_BLANK OR FULL-SIZE LINKS TO A NEW TAB IN MAINWIN
+            // ROUTE STANDARD TARGET=_BLANK LINKS TO A NEW TAB; BLOCK FULL-SIZE AD POPUNDERS (KEEP AUTH/SMALL LOGIN POPUPS)
             if (mainWin != null && (wantsPop == 0 || reqW == 0 || reqW >= 620))
             {
+                if (ThemeSvc.Prefs.ShieldOn && ThemeSvc.Prefs.BlockPopups && wantsPop != 0 && !isAuthPop)
+                {
+                    Program.Log("SHIELD BLOCKED CLICK POPUNDER");
+                    return new NativeApi.PopupCreateResult { ParentHwnd = IntPtr.Zero };
+                }
                 if (!string.IsNullOrWhiteSpace(targetUrl))
-                    _ = Dispatcher.InvokeAsync(() => _ = TabSvc.NewTab(targetUrl, true));
+                {
+                    bool fg = userGest != 0 && ThemeSvc.Prefs.ActNewLink;
+                    _ = Dispatcher.InvokeAsync(() => _ = TabSvc.NewTab(targetUrl, fg));
+                }
                 return new NativeApi.PopupCreateResult { ParentHwnd = IntPtr.Zero };
             }
 
@@ -274,6 +284,22 @@ namespace OrionCE
                 ParentHwnd = hostHwnd,
                 Callbacks = cbs
             };
+        }
+
+        private static bool IsTrustedAuthPopup(string? url)
+        {
+            if (string.IsNullOrWhiteSpace(url) || !Uri.TryCreate(url, UriKind.Absolute, out Uri? uri))
+                return false;
+            if (!string.Equals(uri.Scheme, "https", StringComparison.OrdinalIgnoreCase))
+                return false;
+            string host = uri.IdnHost.ToLowerInvariant();
+            string path = uri.AbsolutePath;
+            return host is "accounts.google.com"
+                or "login.microsoftonline.com"
+                or "login.live.com"
+                or "appleid.apple.com"
+                || (host == "github.com" && path.StartsWith("/login", StringComparison.OrdinalIgnoreCase))
+                || (host == "discord.com" && path.StartsWith("/oauth2", StringComparison.OrdinalIgnoreCase));
         }
 
         private void OnPopupReady(IntPtr parentHwnd, IntPtr viewHwnd)

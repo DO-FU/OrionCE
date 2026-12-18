@@ -263,6 +263,7 @@ namespace OrionCE.Services
                 if (curTab.Host != null && curTab.Host.Hwnd != IntPtr.Zero)
                 {
                     surface?.Show(curTab.Host.Hwnd);
+                    ApplySiteUserAgent(curTab, curTab.Url);
                     if (wake && curTab.Saved is { } saved)
                     {
                         using var lease = new PageLease(curTab.Host.Hwnd);
@@ -378,6 +379,7 @@ namespace OrionCE.Services
             item.PreviewBmp = null;
             _ = Tabs.Remove(item);
             _ = tabMap.Remove(item.Id);
+            _ = tabUa.Remove(item.Id);
             pendingNavigation.RemoveWhere(key => key.Tab == item.Id);
             if (extensionTabs.Remove(item.Id, out var entry)) NativeApi.DeleteTabs(new[] { entry.Id }, 1);
             if (prevTab == item) prevTab = null;
@@ -462,6 +464,27 @@ namespace OrionCE.Services
             }
         }
 
+        private readonly Dictionary<long, string> tabUa = new();
+
+        private void ApplySiteUserAgent(TabItem tab, string? url)
+        {
+            if (tab.IsInternal || tab.Host == null || tab.Host.Hwnd == IntPtr.Zero) return;
+            if (!string.IsNullOrWhiteSpace(themeSvc.Prefs.CustomUa)) return;
+
+            string desired = string.Empty;
+            if (!string.IsNullOrWhiteSpace(url) && Uri.TryCreate(url, UriKind.Absolute, out Uri? u))
+            {
+                string host = u.IdnHost.ToLowerInvariant();
+                if (host == "web.whatsapp.com" || host.EndsWith(".whatsapp.com", StringComparison.Ordinal))
+                    desired = ThemeSvc.DefUa;
+            }
+
+            if (tabUa.TryGetValue(tab.Id, out string? current) && current == desired)
+                return;
+            tabUa[tab.Id] = desired;
+            NativeApi.SetCustomUserAgent(tab.Host.Hwnd, desired);
+        }
+
         public void Navigate(string raw)
         {
             if (curTab == null) return;
@@ -501,6 +524,7 @@ namespace OrionCE.Services
             if (curTab.Host != null)
             {
                 surface?.Show(curTab.Host.Hwnd);
+                ApplySiteUserAgent(curTab, target);
                 Program.Log($"NAVIGATE -> 0x{curTab.Host.Hwnd:X} (NEW={isNew})");
                 curTab.Host.LoadUrl(target);
             }
@@ -534,8 +558,43 @@ namespace OrionCE.Services
             }
         }
 
+        [System.Runtime.InteropServices.DllImport("psapi.dll", SetLastError = true)]
+        private static extern bool EmptyWorkingSet(IntPtr hProcess);
+
+        private void TrimBackgroundTabs()
+        {
+            int activePid = 0;
+            if (curTab?.Host != null && curTab.Host.Hwnd != IntPtr.Zero)
+            {
+                using var activeLease = new PageLease(curTab.Host.Hwnd);
+                activePid = activeLease.Pid;
+            }
+
+            var seen = new HashSet<int>();
+            foreach (TabItem tab in Tabs)
+            {
+                if (tab == curTab || tab.IsInternal || tab.IsSleeping || tab.Host == null || tab.Host.Hwnd == IntPtr.Zero)
+                    continue;
+                if ((DateTime.UtcNow - tab.LastActive).TotalSeconds < 90)
+                    continue;
+                using var lease = new PageLease(tab.Host.Hwnd);
+                int pid = lease.Pid;
+                if (pid <= 0 || pid == activePid || !seen.Add(pid)) continue;
+                try
+                {
+                    using var proc = System.Diagnostics.Process.GetProcessById(pid);
+                    _ = EmptyWorkingSet(proc.Handle);
+                }
+                catch
+                {
+                    // IGNORE EXITED OR PROTECTED CHILD PROCESSES
+                }
+            }
+        }
+
         private void OnSleepTick(object? sender, EventArgs e)
         {
+            TrimBackgroundTabs();
             int mins = themeSvc.Prefs.SleepMins;
             if (mins <= 0) return;
 
@@ -594,8 +653,12 @@ namespace OrionCE.Services
                             try
                             {
                                 if (!Uri.TryCreate(tab.Url, UriKind.Absolute, out var page)
-                                    || page.Scheme is not ("http" or "https")
-                                    || page.IdnHost == "accounts.google.com") return;
+                                    || page.Scheme is not ("http" or "https")) return;
+                                InjectForceDarkIfEnabled(tab);
+                                InjectMediaFloat(tab);
+                                InjectGmailBannerFix(tab);
+                                if (page.IdnHost == "accounts.google.com") return;
+                                InjectPwdEye(tab);
                                 InjectShieldIfEnabled(tab);
                                 FormatJsonIfEnabled(tab);
                                 AutofillPwdIfEnabled(tab);
@@ -618,6 +681,7 @@ namespace OrionCE.Services
                     {
                         if (tab.Url != evt.Text) tab.PreviewBmp = null;
                         tab.Url = evt.Text;
+                        ApplySiteUserAgent(tab, evt.Text);
                     }
                     break;
                 case UiEvtKind.Title:
@@ -727,11 +791,153 @@ namespace OrionCE.Services
                 + "if(window.__orionShield)return;window.__orionShield=true;"
                 + "var st=document.getElementById('orionce-shield-css');"
                 + "if(!st){st=document.createElement('style');st.id='orionce-shield-css';"
-                + "st.textContent='ins.adsbygoogle,[id^=\"google_ads\"],iframe[src*=\"doubleclick\"],iframe[src*=\"googlesyndication\"],.ad-banner,.popunder{display:none!important}';"
+                + "st.textContent='input:focus:not(:focus-visible),textarea:focus:not(:focus-visible),[contenteditable]:focus:not(:focus-visible){outline:none!important;}ins.adsbygoogle,[id^=\"google_ads\"],iframe[src*=\"doubleclick\"],iframe[src*=\"googlesyndication\"],.ad-banner,.popunder,ytd-ad-slot-renderer,ytd-banner-promo-renderer,ytd-display-ad-renderer,ytd-promoted-sparkles-web-renderer,#masthead-ad,#player-ads,.ytp-ad-overlay-container{display:none!important}';"
                 + "(document.head||document.documentElement).appendChild(st);}"
                 + "var bad=/doubleclick|googlesyndication|googleadservices|popads|popcash|propellerads|adsterra|exoclick|clickadu|hilltopads|admaven|onclkds|alwingulla|bescornsummas|s8ey\\.com|w1fky\\.com|m1rs\\.com|afu\\.php|\\.cyou\\//i;"
                 + "var orig=window.open;"
                 + "window.open=function(u){try{if(!u||bad.test(String(u)))return null;}catch(e){}return orig?orig.apply(this,arguments):null;};"
+                + "try{window.canRunAds=true;window.adblock=false;window.isAdBlockActive=false;window.adBlockDetected=function(){};}catch(e){}"
+                + "var defuseAnti=function(){try{var re=/using extensions to block ads|disable your ad ?blocker|disabling these ads blocker|ad ?blocker detected/i;"
+                + "document.querySelectorAll('div,section,aside').forEach(function(el){if(el.children.length>8)return;var cs=getComputedStyle(el);"
+                + "if((cs.position==='fixed'||cs.position==='absolute')&&re.test(el.textContent||'')){el.remove();document.body.style.overflow='auto';document.documentElement.style.overflow='auto';}});"
+                + "}catch(e){}};setTimeout(defuseAnti,800);setTimeout(defuseAnti,2500);"
+                + "if(/(^|\\.)youtube\\.com$/i.test(location.hostname)){"
+                + "var skipAds=function(){try{"
+                + "var btn=document.querySelector('.ytp-skip-ad-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button');"
+                + "if(btn)btn.click();"
+                + "var ad=document.querySelector('.html5-video-player.ad-showing');"
+                + "if(ad){var v=ad.querySelector('video');if(v){v.muted=true;if(isFinite(v.duration)&&v.duration>0&&v.currentTime<v.duration-0.1)v.currentTime=v.duration;}}"
+                + "}catch(e){}};"
+                + "skipAds();setInterval(skipAds,800);"
+                + "if(window.MutationObserver){var adT=0;new MutationObserver(function(){if(adT)return;adT=setTimeout(function(){adT=0;skipAds();},250);}).observe(document.documentElement,{childList:true,subtree:true});}"
+                + "}"
+                + "}catch(e){}})();";
+            NativeApi.InjectScript(tab.Host.Hwnd, js);
+        }
+
+        private void InjectPwdEye(TabItem tab)
+        {
+            if (tab.IsInternal || tab.Host == null || tab.Host.Hwnd == IntPtr.Zero) return;
+            if (Uri.TryCreate(tab.Url, UriKind.Absolute, out Uri? u) && string.Equals(u.IdnHost, "accounts.google.com", StringComparison.OrdinalIgnoreCase))
+                return;
+            // USE INLINE MATERIAL SYMBOLS SVG (NO EMOJI) AND SKIP INPUTS INSIDE SITES WITH OWN REVEAL
+            string svgEye = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z\"/></svg>";
+            string svgOff = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.8 11.8 0 0 0 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78 3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z\"/></svg>";
+            string js = "(function(){try{"
+                + "if(window.__orionPwdEye)return;window.__orionPwdEye=true;"
+                + "var eOn='" + svgEye.Replace("'", "\\'") + "';"
+                + "var eOff='" + svgOff.Replace("'", "\\'") + "';"
+                + "var add=function(){document.querySelectorAll('input[type=\"password\"]').forEach(function(inp){"
+                + "if(inp.dataset.orionEye)return;inp.dataset.orionEye='1';"
+                + "var p=inp.parentElement;if(!p)return;"
+                + "if(p.querySelector('button[aria-label*=\"contrase\"],button[aria-label*=\"password\"],button[aria-label*=\"Show\"],button[aria-label*=\"Mostrar\"]'))return;"
+                + "if(getComputedStyle(p).position==='static')p.style.position='relative';"
+                + "var b=document.createElement('button');b.type='button';b.innerHTML=eOn;"
+                + "b.title='Mostrar u ocultar contraseña';"
+                + "b.style.cssText='position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:14px;cursor:pointer;opacity:0.7;z-index:9999;padding:0;';"
+                + "b.onmouseenter=function(){b.style.opacity='1';};b.onmouseleave=function(){b.style.opacity='0.7';};"
+                + "b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();var show=inp.type==='password';inp.type=show?'text':'password';b.innerHTML=show?eOff:eOn;};"
+                + "p.appendChild(b);"
+                + "});};"
+                + "add();if(window.MutationObserver){var pT=0;new MutationObserver(function(){if(pT)return;pT=setTimeout(function(){pT=0;add();},300);}).observe(document.documentElement,{childList:true,subtree:true});}"
+                + "}catch(e){}})();";
+            NativeApi.InjectScript(tab.Host.Hwnd, js);
+        }
+
+        private void InjectForceDarkIfEnabled(TabItem tab)
+        {
+            if (tab.IsInternal || !themeSvc.Prefs.ForceDarkWeb || !themeSvc.Prefs.IsDark || tab.Host == null || tab.Host.Hwnd == IntPtr.Zero) return;
+            string js = "(function(){try{"
+                + "if(document.getElementById('orionce-force-dark'))return;"
+                + "var nodes=[document.body,document.documentElement];var decided=false;"
+                + "for(var i=0;i<nodes.length;i++){if(!nodes[i])continue;var bg=getComputedStyle(nodes[i]).backgroundColor||'';"
+                + "var m=bg.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/);"
+                + "if(m){var a=m[4]!==undefined?parseFloat(m[4]):1;if(a>0.1){var lum=(0.2126*m[1]+0.7152*m[2]+0.0722*m[3])/255;if(lum<0.55)return;decided=true;break;}}}"
+                + "var cs=getComputedStyle(document.documentElement).colorScheme||'';"
+                + "if(!decided&&cs.indexOf('dark')!==-1)return;"
+                + "var st=document.createElement('style');st.id='orionce-force-dark';"
+                + "st.textContent='html{filter:invert(0.92) hue-rotate(180deg)!important;background:#111318!important;}img,video,picture,canvas,svg,iframe,[style*=\"background-image\"]{filter:invert(1) hue-rotate(180deg)!important;}';"
+                + "(document.head||document.documentElement).appendChild(st);"
+                + "}catch(e){}})();";
+            NativeApi.InjectScript(tab.Host.Hwnd, js);
+        }
+
+        private void InjectGmailBannerFix(TabItem tab)
+        {
+            if (tab.IsInternal || tab.Host == null || tab.Host.Hwnd == IntPtr.Zero) return;
+            if (!Uri.TryCreate(tab.Url, UriKind.Absolute, out Uri? u)) return;
+            string host = u.IdnHost.ToLowerInvariant();
+            bool isGmail = host == "mail.google.com";
+            bool isOutlook = host == "outlook.live.com" || host == "outlook.office.com" || host == "outlook.office365.com";
+            if (!isGmail && !isOutlook) return;
+
+            if (isGmail)
+            {
+                // HIDE GMAIL LEGACY BANNER AND PROMOTIONS SPONSORED ROWS WITHOUT SPOOFING UA
+                string js = "(function(){try{"
+                    + "if(window.__orionMailFix)return;window.__orionMailFix=true;"
+                    + "var run=function(){"
+                    + "document.querySelectorAll('div[role=\"alert\"],div[role=\"banner\"],.nH .vh,.b8.UC').forEach(function(el){"
+                    + "var t=(el.textContent||'').toLowerCase();"
+                    + "if(t.indexOf('no se admite esta versi')!==-1||t.indexOf('no longer supported')!==-1||t.indexOf('actualiza a un navegador admitido')!==-1){el.style.display='none';}});"
+                    + "if(" + (themeSvc.Prefs.ShieldOn ? "true" : "false") + "){"
+                    + "document.querySelectorAll('tr.zA').forEach(function(tr){"
+                    + "if(tr.dataset.orionAdHid)return;"
+                    + "var badges=tr.querySelectorAll('span,div');"
+                    + "for(var i=0;i<badges.length;i++){var s=badges[i];if(s.children.length>0)continue;var tx=(s.textContent||'').trim();"
+                    + "if(tx==='Patrocinado'||tx==='Sponsored'||tx==='Anuncio'||tx==='Ad'){tr.style.setProperty('display','none','important');tr.dataset.orionAdHid='1';break;}}"
+                    + "});"
+                    + "}"
+                    + "};"
+                    + "run();setTimeout(run,1000);setTimeout(run,2500);"
+                    + "if(window.MutationObserver){var mT=0;new MutationObserver(function(){if(mT)return;mT=setTimeout(function(){mT=0;run();},600);}).observe(document.documentElement,{childList:true,subtree:true});}"
+                    + "}catch(e){}})();";
+                NativeApi.InjectScript(tab.Host.Hwnd, js);
+            }
+            else if (isOutlook && themeSvc.Prefs.ShieldOn)
+            {
+                // HIDE OUTLOOK INBOX AD ROW AND RIGHT-RAIL AD/ANTI-ADBLOCK PANEL
+                string js = "(function(){try{"
+                    + "if(window.__orionMailFix)return;window.__orionMailFix=true;"
+                    + "var st=document.getElementById('orionce-outlook-ads');"
+                    + "if(!st){st=document.createElement('style');st.id='orionce-outlook-ads';"
+                    + "st.textContent='[data-app-section=\"Ad\"],.o365-ad-container,.adContainer,iframe[title*=\"ad\" i]{display:none!important}';"
+                    + "(document.head||document.documentElement).appendChild(st);}"
+                    + "var run=function(){"
+                    + "document.querySelectorAll('div[role=\"option\"],div[role=\"listitem\"],div[data-convid]').forEach(function(row){"
+                    + "if(row.dataset.orionAdHid)return;"
+                    + "var nodes=row.querySelectorAll('span,div');"
+                    + "for(var i=0;i<nodes.length;i++){var n=nodes[i];if(n.children.length>0)continue;var tx=(n.textContent||'').trim();"
+                    + "if(tx==='Anuncio'||tx==='Ad'||tx==='Patrocinado'||tx==='Sponsored'){row.style.setProperty('display','none','important');row.dataset.orionAdHid='1';break;}}"
+                    + "});"
+                    + "document.querySelectorAll('aside,div').forEach(function(el){"
+                    + "if(el.dataset.orionAdHid||el.children.length>6)return;"
+                    + "var r=el.getBoundingClientRect();if(r.width<100||r.width>320||r.height<180||r.left<window.innerWidth-360)return;"
+                    + "var tx=(el.textContent||'');"
+                    + "if(tx.indexOf('bloqueador de anuncios')!==-1||tx.indexOf('ad blocker')!==-1||tx.indexOf('Outlook sin publicidad')!==-1||tx.indexOf('ad-free Outlook')!==-1){"
+                    + "el.style.setProperty('display','none','important');el.dataset.orionAdHid='1';}"
+                    + "});"
+                    + "};"
+                    + "run();setTimeout(run,1200);setTimeout(run,3000);"
+                    + "if(window.MutationObserver){var mT=0;new MutationObserver(function(){if(mT)return;mT=setTimeout(function(){mT=0;run();},700);}).observe(document.documentElement,{childList:true,subtree:true});}"
+                    + "}catch(e){}})();";
+                NativeApi.InjectScript(tab.Host.Hwnd, js);
+            }
+        }
+
+        private void InjectMediaFloat(TabItem tab)
+        {
+            if (tab.IsInternal || tab.Host == null || tab.Host.Hwnd == IntPtr.Zero) return;
+            if (Uri.TryCreate(tab.Url, UriKind.Absolute, out Uri? u) && u.IdnHost.EndsWith("youtube.com", StringComparison.OrdinalIgnoreCase))
+                return;
+            string js = "(function(){try{"
+                + "if(window.__orionIdmFloat)return;window.__orionIdmFloat=true;"
+                + "var btn=document.createElement('button');btn.type='button';btn.textContent='⬇ IDM';"
+                + "btn.style.cssText='position:fixed;display:none;z-index:2147483647;background:#1E222B;color:#E6E9F0;border:1px solid #8AB4F8;border-radius:8px;padding:4px 10px;font:600 12px Segoe UI,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.45);';"
+                + "var cur='';btn.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(!cur)return;try{navigator.clipboard.writeText(cur);}catch(e){}btn.textContent='✓ URL copiada';setTimeout(function(){btn.textContent='⬇ IDM';},1400);};"
+                + "document.documentElement.appendChild(btn);"
+                + "document.addEventListener('mouseover',function(ev){var t=ev.target;if(t&&t.tagName==='VIDEO'){var s=t.currentSrc||t.src||'';if(!s){var so=t.querySelector('source[src]');if(so)s=so.src;}if(/^https?:\\/\\//i.test(s)){cur=s;var r=t.getBoundingClientRect();btn.style.left=Math.max(8,r.right-86)+'px';btn.style.top=Math.max(8,r.top+8)+'px';btn.style.display='block';}}});"
+                + "document.addEventListener('mouseout',function(ev){if(ev.target&&ev.target.tagName==='VIDEO'&&ev.relatedTarget!==btn)setTimeout(function(){if(!btn.matches(':hover'))btn.style.display='none';},600);});"
                 + "}catch(e){}})();";
             NativeApi.InjectScript(tab.Host.Hwnd, js);
         }
@@ -868,38 +1074,60 @@ namespace OrionCE.Services
 
         private void LoadCrispIcon(TabItem tab, string iconUrls, Dispatcher disp)
         {
-            if (string.IsNullOrWhiteSpace(iconUrls)) return;
-            string first = iconUrls.Split('\n', StringSplitOptions.RemoveEmptyEntries)[0].Trim();
-            if (string.IsNullOrEmpty(first) || first == tab.IconUrl) return;
-            tab.IconUrl = first;
+            var candidates = new List<string>();
+            if (!string.IsNullOrWhiteSpace(iconUrls))
+            {
+                foreach (string raw in iconUrls.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    string u = raw.Trim();
+                    if (!string.IsNullOrEmpty(u) && !u.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+                        candidates.Add(u);
+                }
+            }
+            if (Uri.TryCreate(tab.Url, UriKind.Absolute, out Uri? pageUri) && pageUri.Scheme is "http" or "https")
+            {
+                string fallback = $"{pageUri.GetLeftPart(UriPartial.Authority)}/favicon.ico";
+                if (!candidates.Contains(fallback, StringComparer.OrdinalIgnoreCase))
+                    candidates.Add(fallback);
+            }
+            if (candidates.Count == 0) return;
+
+            string key = candidates[0];
+            if (key == tab.IconUrl && tab.Favicon != null) return;
+            tab.IconUrl = key;
 
             _ = Task.Run(async () =>
             {
-                try
+                foreach (string url in candidates)
                 {
-                    byte[] bytes = await http.GetByteArrayAsync(first);
-                    if (bytes.Length == 0) return;
-                    using var ms = new MemoryStream(bytes);
-                    var decoder = BitmapDecoder.Create(ms, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-                    BitmapFrame best = decoder.Frames[0];
-                    foreach (var frame in decoder.Frames)
+                    try
                     {
-                        if (frame.PixelWidth > best.PixelWidth ||
-                            (frame.PixelWidth == best.PixelWidth && frame.Format.BitsPerPixel > best.Format.BitsPerPixel))
-                            best = frame;
+                        byte[] bytes = await http.GetByteArrayAsync(url);
+                        if (bytes.Length == 0) continue;
+                        using var ms = new MemoryStream(bytes);
+                        var decoder = BitmapDecoder.Create(ms, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+                        if (decoder.Frames.Count == 0) continue;
+                        BitmapFrame best = decoder.Frames[0];
+                        foreach (var frame in decoder.Frames)
+                        {
+                            if (frame.PixelWidth > best.PixelWidth ||
+                                (frame.PixelWidth == best.PixelWidth && frame.Format.BitsPerPixel > best.Format.BitsPerPixel))
+                                best = frame;
+                        }
+                        best.Freeze();
+                        _ = disp.InvokeAsync(() =>
+                        {
+                            if (tab.IconUrl != key) return;
+                            tab.Favicon = best;
+                            if (!isPriv && Uri.TryCreate(tab.Url, UriKind.Absolute, out var page) && page.Scheme is "http" or "https")
+                                IconReady?.Invoke(page.GetLeftPart(UriPartial.Authority), best);
+                        }, DispatcherPriority.Background);
+                        return;
                     }
-                    best.Freeze();
-                    _ = disp.InvokeAsync(() =>
+                    catch
                     {
-                        if (tab.IconUrl != first) return;
-                        tab.Favicon = best;
-                        if (!isPriv && Uri.TryCreate(tab.Url, UriKind.Absolute, out var page) && page.Scheme is "http" or "https")
-                            IconReady?.Invoke(page.GetLeftPart(UriPartial.Authority), best);
-                    }, DispatcherPriority.Background);
-                }
-                catch
-                {
-                    // KEEP FALLBACK ICON ON NETWORK OR FORMAT FAILURE
+                        // TRY NEXT CANDIDATE OR /favicon.ico FALLBACK
+                    }
                 }
             });
         }

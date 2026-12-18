@@ -34,7 +34,9 @@ namespace OrionCE.Core
             string profDir = Path.Combine(dataDir, "Profiles");
             string cacheDir = Path.Combine(dataDir, "Cache");
             string extDir = Path.Combine(dataDir, "Extensions");
-            string dlDir = Path.Combine(dataDir, "Downloads");
+            string winDownloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+            bool isPortable = File.Exists(Path.Combine(appDir, "portable.flag"));
+            string dlDir = isPortable ? Path.Combine(dataDir, "Downloads") : winDownloads;
 
             Directory.CreateDirectory(dataDir);
             Directory.CreateDirectory(profDir);

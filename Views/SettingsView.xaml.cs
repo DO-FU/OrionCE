@@ -68,13 +68,16 @@ namespace OrionCE.Views
             ConfirmQuitChk.IsChecked = svc.Prefs.ConfirmQuit;
 
             // APPEARANCE
-            ThemeBox.SelectedIndex = svc.Prefs.ThemeMode switch
+            string mode = (svc.Prefs.ThemeMode ?? "system").Trim().ToLowerInvariant();
+            ThemeBox.SelectedIndex = mode switch
             {
                 "system" => 0,
                 "light" => 1,
-                _ => 2
+                "dark" => 2,
+                _ => svc.Prefs.IsDark ? 2 : 1
             };
             TabModeBox.SelectedIndex = svc.Prefs.IsVert ? 0 : 1;
+            ForceDarkWebChk.IsChecked = svc.Prefs.ForceDarkWeb;
             BookBarChk.IsChecked = svc.Prefs.ShowBookBar;
             SelectComboTag(FontBox, svc.Prefs.Font);
             SelectComboTag(WebStdBox, svc.Prefs.WebStdFont);
@@ -519,6 +522,13 @@ namespace OrionCE.Views
         {
             if (isLoad || themeSvc == null || TabModeBox.SelectedItem is not ComboBoxItem item) return;
             themeSvc.SetVert((string)item.Tag == "vert");
+        }
+
+        private void OnForceDarkWebClick(object sender, RoutedEventArgs e)
+        {
+            if (isLoad || themeSvc == null) return;
+            themeSvc.Prefs.ForceDarkWeb = ForceDarkWebChk.IsChecked == true;
+            themeSvc.Save();
         }
 
         private void OnBookBarClick(object sender, RoutedEventArgs e)

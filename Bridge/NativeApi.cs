@@ -437,6 +437,9 @@ namespace OrionCE.Bridge
         public static extern void Backward(IntPtr hwnd);
 
         [DllImport(DllName)]
+        public static extern void SetCustomUserAgent(IntPtr hwnd, [MarshalAs(UnmanagedType.LPWStr)] string userAgent);
+
+        [DllImport(DllName)]
         public static extern void SetDefaultUserAgent([MarshalAs(UnmanagedType.LPWStr)] string userAgent);
 
         [DllImport(DllName)]

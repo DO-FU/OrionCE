@@ -408,6 +408,20 @@
                     </Border>
 
                     <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Forzar modo oscuro en sitios claros" FontWeight="Medium" FontSize="14" />
+                                <TextBlock Text="Aplica un filtro oscuro inteligente en páginas sin tema oscuro (al recargar)" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox x:Name="ForceDarkWebChk" Grid.Column="1" Style="{StaticResource M3Switch}" Click="OnForceDarkWebClick" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource M3Card}" Margin="0,0,0,10">
                         <StackPanel>
                             <TextBlock Text="Tema de color (Material You)" FontWeight="Medium" FontSize="14" />
                             <TextBlock Text="Elige la paleta tonal opaca del navegador" Foreground="{DynamicResource OnSurfaceVariant}" FontSize="12" Margin="0,2,0,12" />
