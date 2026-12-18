@@ -19,11 +19,15 @@ namespace OrionCE.Core
 
         public static void Init()
         {
-            // STORE ALL USER DATA UNDER %LOCALAPPDATA%\ORIONCE FOR INSTALLED SECURITY
+            // STORE USER DATA UNDER %LOCALAPPDATA%\ORIONCE OR LOCAL PORTABLEDATA WHEN MARKER EXISTS
             string appDir = AppContext.BaseDirectory;
             string localRoot = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             WindowsLocalData = localRoot;
             string dataDir = Path.Combine(localRoot, "OrionCE");
+            if (File.Exists(Path.Combine(appDir, "portable.flag")))
+            {
+                dataDir = Path.Combine(appDir, "PortableData");
+            }
             #if MEDIA_QA
             dataDir = Path.Combine(appDir, "MediaTestProfile");
 #endif
