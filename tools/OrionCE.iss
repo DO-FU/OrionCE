@@ -15,9 +15,9 @@ AppName=OrionCE (Orion Community Edition)
 AppVersion={#MyAppVersion}
 AppVerName=OrionCE {#MyAppVersion} (Community Edition)
 AppPublisher=OrionCE Community (DO-FU)
-AppPublisherURL=https://github.com/DO-FU/orionce
-AppSupportURL=https://github.com/DO-FU/orionce/issues
-AppUpdatesURL=https://github.com/DO-FU/orionce/releases
+AppPublisherURL=https://github.com/DO-FU/OrionCE
+AppSupportURL=https://github.com/DO-FU/OrionCE/issues
+AppUpdatesURL=https://github.com/DO-FU/OrionCE/releases
 DefaultDirName={autopf}\OrionCE
 DefaultGroupName=OrionCE (Community Edition)
 DisableProgramGroupPage=yes
@@ -46,7 +46,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PublishDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,createdump.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#RepoRoot}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RepoRoot}\LICENSE-CC-BY-NC-SA-4.0.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RepoRoot}\THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
@@ -67,16 +67,18 @@ function IsVcRedistX64Installed: Boolean;
 var
   Installed: Cardinal;
   Major: Cardinal;
+  Minor: Cardinal;
 begin
   Result := False;
   if RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64', 'Installed', Installed) then
   begin
     if Installed = 1 then
     begin
-      if RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64', 'Major', Major) then
-        Result := (Major >= 14)
-      else
-        Result := True;
+      if RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64', 'Major', Major) and
+         RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64', 'Minor', Minor) then
+      begin
+        Result := (Major > 14) or ((Major = 14) and (Minor >= 50));
+      end;
     end;
   end;
 end;
@@ -91,7 +93,7 @@ begin
   NeedVcRedist := not IsVcRedistX64Installed;
   DownloadPage := CreateDownloadPage(
     'Dependencias de Windows',
-    'Verificando e instalando Microsoft Visual C++ Redistributable (x64)...',
+    'Verificando e instalando Microsoft Visual C++ Redistributable (x64 >= 14.50)...',
     @OnDownloadProgress);
 end;
 
@@ -99,6 +101,7 @@ function NextButtonClick(CurPageID: Integer): Boolean;
 var
   ResultCode: Integer;
   VcExe: String;
+  Launched: Boolean;
 begin
   Result := True;
   if (CurPageID = wpReady) and NeedVcRedist then
@@ -112,9 +115,19 @@ begin
         VcExe := ExpandConstant('{tmp}\vc_redist.x64.exe');
         if FileExists(VcExe) then
         begin
-          Exec(VcExe, '/install /quiet /norestart', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-          if (ResultCode = 0) or (ResultCode = 3010) or (ResultCode = 1638) then
+          // USE SHELLEXEC WITH 'runas' SO UAC ELEVATION WORKS EVEN IN PER-USER INSTALL MODE
+          Launched := ShellExec('runas', VcExe, '/install /quiet /norestart', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+          if Launched and ((ResultCode = 0) or (ResultCode = 3010) or (ResultCode = 1638) or IsVcRedistX64Installed) then
+          begin
             NeedVcRedist := False;
+          end
+          else
+          begin
+            MsgBox(
+              'No se pudo completar la instalación elevada de Microsoft Visual C++ Redistributable x64 (requiere permiso UAC). ' +
+              'La instalación continuará, pero si OrionCE no inicia deberás instalar VC++ Redistributable x64 manualmente.',
+              mbInformation, MB_OK);
+          end;
         end;
       except
         if DownloadPage.AbortedByUser then
